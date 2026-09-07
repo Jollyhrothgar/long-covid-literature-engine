@@ -38,6 +38,20 @@ def targets_seen(con, refs: set[str]) -> int:
     return n
 
 
+def representable(con, method: str, refs: set[str]) -> bool:
+    """Can this method's vocabulary express any target at all? Global methods use the PubTator relation
+    graph (gene/disease/chemical ids); local methods use the corpus entity table (MeSH headings included)."""
+    if method.endswith("_global"):
+        from mr.sources import pubtator_bulk as pb
+        g = pb.connect()
+        for ref in refs:
+            dbn, dbid = ref.split(":", 1)
+            if g.execute("SELECT 1 FROM gentities WHERE db_id=? LIMIT 1", (dbid,)).fetchone():
+                return True
+        return False
+    return targets_seen(con, refs) > 0
+
+
 def a_papers(con, condition_key: str, cutoff: str) -> set[int]:
     return {r[0] for r in con.execute(
         "SELECT DISTINCT p.id FROM papers p JOIN paper_conditions pc ON pc.paper_id=p.id WHERE pc.condition_key=? AND p.pub_date < ?",
@@ -67,16 +81,19 @@ def run(con, gold: list[dict], methods: list[str], offsets=DEFAULT_OFFSETS, only
                 results.append({
                     "tag": g["tag"], "kind": g["kind"], "scored": g.get("scored", True), "method": m,
                     "offset_months": off, "cutoff": cutoff, "n_a_papers": len(ap), "n_candidates": len(ranked),
-                    "n_targets_in_db": targets_seen(con, targets), "rank": r, "seconds": round(time.time() - t0, 1),
+                    "n_targets_in_db": targets_seen(con, targets), "representable": representable(con, m, targets),
+                    "rank": r, "seconds": round(time.time() - t0, 1),
                 })
-    return {"run_date": db.now(), "methods": methods, "offsets": list(offsets), "results": results, "summary": summarize(results)}
+    return {"run_date": db.now(), "methods": methods, "offsets": list(offsets), "results": results,
+            "summary": summarize(results), "summary_representable": summarize(results, only_representable=True)}
 
 
-def summarize(results: list[dict]) -> dict:
+def summarize(results: list[dict], only_representable: bool = False) -> dict:
     out: dict = {}
     for m in sorted({r["method"] for r in results}):
         for off in sorted({r["offset_months"] for r in results}):
-            rows = [r for r in results if r["method"] == m and r["offset_months"] == off and r["scored"] and r["n_targets_in_db"]]
+            rows = [r for r in results if r["method"] == m and r["offset_months"] == off and r["scored"]
+                    and (r.get("representable", True) or not only_representable)]
             if not rows:
                 continue
             rr = [1 / r["rank"] if r["rank"] else 0.0 for r in rows]
@@ -103,14 +120,17 @@ def to_markdown(res: dict, k: int = 50) -> str:
              "## Summary (scored entries only)", "", "| method@offset | n | MRR | hits@10 | hits@50 | hits@200 | median rank |", "|---|---|---|---|---|---|---|"]
     for key, s in res["summary"].items():
         lines.append(f"| {key} | {s['n']} | {s['mrr']} | {s['hits@10']} | {s['hits@50']} | {s['hits@200']} | {s['median_rank']} |")
+    lines += ["", "## Summary, entries representable in the method's vocabulary only", "", "| method@offset | n | MRR | hits@10 | hits@50 | hits@200 | median rank |", "|---|---|---|---|---|---|---|"]
+    for key, s in res.get("summary_representable", {}).items():
+        lines.append(f"| {key} | {s['n']} | {s['mrr']} | {s['hits@10']} | {s['hits@50']} | {s['hits@200']} | {s['median_rank']} |")
     lines += ["", f"## Lead time (largest offset with rank <= {k})", "", "| tag | " + " | ".join(res["methods"]) + " |", "|---|" + "---|" * len(res["methods"])]
     lt = lead_time(res["results"], k)
     for tag in dict.fromkeys(r["tag"] for r in res["results"]):
         cells = [str(lt.get(f"{tag}|{m}", "-")) for m in res["methods"]]
         lines.append(f"| {tag} | " + " | ".join(cells) + " |")
-    lines += ["", "## All ranks", "", "| tag | method | offset | cutoff | A papers | candidates | rank | s |", "|---|---|---|---|---|---|---|---|"]
+    lines += ["", "## All ranks", "", "| tag | method | offset | cutoff | A papers | candidates | representable | rank | s |", "|---|---|---|---|---|---|---|---|---|"]
     for r in res["results"]:
-        lines.append(f"| {r['tag']}{'' if r['scored'] else ' (unscored)'} | {r['method']} | {r['offset_months']} | {r['cutoff']} | {r['n_a_papers']} | {r['n_candidates']} | {r['rank'] or '-'} | {r['seconds']} |")
+        lines.append(f"| {r['tag']}{'' if r['scored'] else ' (unscored)'} | {r['method']} | {r['offset_months']} | {r['cutoff']} | {r['n_a_papers']} | {r['n_candidates']} | {'y' if r.get('representable') else 'n'} | {r['rank'] or '-'} | {r['seconds']} |")
     return "\n".join(lines) + "\n"
 
 

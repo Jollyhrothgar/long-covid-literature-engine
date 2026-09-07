@@ -17,12 +17,23 @@ def test_load_and_interpolate(tmp_path, monkeypatch):
     assert con.execute("SELECT type, db_id FROM gentities WHERE db_id='D000001'").fetchone() == ("chemical", "D000001")
     con.executemany("INSERT INTO pmid_dates VALUES (?,?,1)", [(100, "2000-01-01"), (300, "2002-01-01")])
     con.commit()
-    lk = pb.DateLookup(con)
+    lk = pb.DateLookup(con, bucket=1)
     assert lk(100) == "2000-01-01"
     assert lk(200) == "2001-01-01"
     assert lk(999) == "2002-01-01"
     assert pb.materialise_dates(con) == 1
     assert con.execute("SELECT pub_date, exact FROM pmid_dates WHERE pmid=200").fetchone() == ("2001-01-01", 0)
+
+
+def test_chain_ignores_outliers():
+    pts = [(i * 1000, f"{2000 + i // 10:04d}-01-01") for i in range(100)]  # 10 pmids per year
+    pts[35] = (35000, "2030-01-01")  # a mis-dated record
+    pts[60] = (60000, "1950-01-01")  # a back-catalogue record
+    xs, ys = pb.chain_from_points(sorted(pts), bucket=5)
+    assert len(xs) >= 15
+    from datetime import date
+    assert date.fromordinal(ys[-1]).year == 2009
+    assert all(y1 >= y0 for y0, y1 in zip(ys, ys[1:]))
 
 
 def test_abc_global_recovers_planted_link(tmp_path, monkeypatch):

@@ -135,21 +135,13 @@ def import_exact_dates(con, main_con) -> int:
 
 
 class DateLookup:
-    """Monotone interpolation over exact (pmid, date) points; exact where known."""
+    """PMID -> date. Exact where known; otherwise interpolated over a monotone chain of per-bucket
+    medians, which is robust to back-catalogue records (old papers with new PMIDs) and mis-dated rows."""
 
-    def __init__(self, con):
+    def __init__(self, con, bucket: int = 60):
         pts = con.execute("SELECT pmid, pub_date FROM pmid_dates WHERE exact=1 ORDER BY pmid").fetchall()
         self.exact = {p: d for p, d in pts}
-        # enforce monotone non-decreasing dates over pmid for interpolation
-        self.xs: list[int] = []
-        self.ys: list[int] = []
-        best = 0
-        for p, d in pts:
-            o = date.fromisoformat(d).toordinal()
-            if o >= best:
-                best = o
-                self.xs.append(p)
-                self.ys.append(o)
+        self.xs, self.ys = chain_from_points(pts, bucket)
 
     def __call__(self, pmid: int) -> str | None:
         d = self.exact.get(pmid)
@@ -165,6 +157,33 @@ class DateLookup:
         x0, x1, y0, y1 = self.xs[i - 1], self.xs[i], self.ys[i - 1], self.ys[i]
         y = y0 + (y1 - y0) * (pmid - x0) / (x1 - x0)
         return date.fromordinal(round(y)).isoformat()
+
+
+def chain_from_points(pts: list[tuple[int, str]], bucket: int) -> tuple[list[int], list[int]]:
+    """Group consecutive PMIDs into buckets, take the median (pmid, date) per bucket, then keep the
+    longest non-decreasing run via a running maximum over the medians (outliers cannot poison medians)."""
+    bucket = max(1, min(bucket, len(pts) // 20))  # tiny point sets: no bucketing
+    xs: list[int] = []
+    ys: list[int] = []
+    for i in range(0, len(pts), bucket):
+        chunk = pts[i : i + bucket]
+        if len(chunk) < bucket // 2 and xs:
+            continue
+        ords = sorted(date.fromisoformat(d).toordinal() for _, d in chunk)
+        pm = sorted(p for p, _ in chunk)
+        xs.append(pm[len(pm) // 2])
+        ys.append(ords[len(ords) // 2])
+    # enforce monotone non-decreasing with a running max (isotonic-lite)
+    best = 0
+    out_x: list[int] = []
+    out_y: list[int] = []
+    for x, y in zip(xs, ys):
+        if y < best:
+            continue
+        best = y
+        out_x.append(x)
+        out_y.append(y)
+    return out_x, out_y
 
 
 def materialise_dates(con, progress=None) -> int:

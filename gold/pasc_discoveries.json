@@ -1,35 +1,251 @@
 {
-  "_doc": "Gold set for lead-time backtesting (docs/validation.md). a = condition key whose literature is the source; targets = any-of entity refs 'db:id' whose rank is measured; kind = mechanism|treatment; disclosure = first public date (preprint if any); scored=false entries are reported but not scored.",
-  "entries": [
-    {"tag": "microclots", "a": "pasc", "kind": "mechanism", "disclosure": "2021-08-23", "doi": "10.1186/s12933-021-01359-7",
-     "targets": ["ncbi_mesh:D005337", "ncbi_mesh:D000682", "ncbi_mesh:D000979"], "target_names": ["Fibrin", "Amyloid", "alpha-2-Antiplasmin"]},
-    {"tag": "viral_persistence", "a": "pasc", "kind": "mechanism", "disclosure": "2021-06-23", "doi": "10.3389/fmicb.2021.698169",
-     "targets": ["ncbi_mesh:D000088562", "ncbi_mesh:D017735"], "target_names": ["Persistent Infection", "Virus Latency"]},
-    {"tag": "gpcr_autoantibodies", "a": "pasc", "kind": "mechanism", "disclosure": "2021-04-16", "doi": "10.1016/j.jtauto.2021.100100",
-     "targets": ["ncbi_mesh:D001323", "ncbi_mesh:D043562"], "target_names": ["Autoantibodies", "Receptors, G-Protein-Coupled"]},
-    {"tag": "circulating_spike", "a": "pasc", "kind": "mechanism", "disclosure": "2022-06-16", "doi": "10.1101/2022.06.14.22276401",
-     "targets": ["ncbi_mesh:D064370", "ncbi_gene:43740568"], "target_names": ["Spike Glycoprotein, Coronavirus", "S (SARS-CoV-2 spike gene)"]},
-    {"tag": "gut_antigen_persistence", "a": "pasc", "kind": "mechanism", "disclosure": "2022-05-01", "doi": "10.1053/j.gastro.2022.04.037",
-     "targets": ["ncbi_mesh:D064370", "ncbi_gene:43740568", "ncbi_mesh:D000088562"], "target_names": ["Spike Glycoprotein", "S gene", "Persistent Infection"]},
-    {"tag": "immune_profiling_cortisol_ebv", "a": "pasc", "kind": "mechanism", "disclosure": "2022-08-10", "doi": "10.1101/2022.08.09.22278592",
-     "targets": ["ncbi_mesh:D006854", "ncbi_mesh:D004854", "ncbi_mesh:D020031"], "target_names": ["Hydrocortisone", "Herpesvirus 4, Human", "Epstein-Barr Virus Infections"]},
-    {"tag": "serotonin", "a": "pasc", "kind": "mechanism", "disclosure": "2023-10-16", "doi": "10.1016/j.cell.2023.09.013",
-     "targets": ["ncbi_mesh:D012701", "ncbi_mesh:D014364"], "target_names": ["Serotonin", "Tryptophan"]},
-    {"tag": "wasf3", "a": "mecfs", "kind": "mechanism", "disclosure": "2023-08-14", "doi": "10.1073/pnas.2302738120",
-     "targets": ["ncbi_gene:10810"], "target_names": ["WASF3"]},
-    {"tag": "complement", "a": "pasc", "kind": "mechanism", "disclosure": "2024-01-19", "doi": "10.1126/science.adg7942",
-     "targets": ["ncbi_mesh:D003167", "ncbi_mesh:D003165", "ncbi_mesh:D000090882"], "target_names": ["Complement Activation", "Complement System Proteins", "Thromboinflammation"]},
-    {"tag": "muscle_mitochondria_pem", "a": "pasc", "kind": "mechanism", "disclosure": "2024-01-04", "doi": "10.1038/s41467-023-44432-3",
-     "targets": ["ncbi_mesh:D008928", "ncbi_mesh:D018482"], "target_names": ["Mitochondria", "Muscle, Skeletal"]},
-    {"tag": "blood_brain_barrier", "a": "pasc", "kind": "mechanism", "disclosure": "2024-02-22", "doi": "10.1038/s41593-024-01576-9",
-     "targets": ["ncbi_mesh:D001812"], "target_names": ["Blood-Brain Barrier"]},
-    {"tag": "tissue_t_cells", "a": "pasc", "kind": "mechanism", "disclosure": "2024-07-03", "doi": "10.1126/scitranslmed.adk3295",
-     "targets": ["ncbi_mesh:D013601", "ncbi_mesh:D000088562"], "target_names": ["T-Lymphocytes", "Persistent Infection"]},
-    {"tag": "ebv_ms", "a": "multiple_sclerosis", "kind": "mechanism", "disclosure": "2022-01-21", "doi": "10.1126/science.abj8222", "scored": false,
-     "note": "needs a tier-3 MS corpus that does not presuppose EBV; the ebv_ms condition query leaks the answer",
-     "targets": ["ncbi_mesh:D004854", "ncbi_mesh:D020031"], "target_names": ["Herpesvirus 4, Human", "EBV Infections"]},
-    {"tag": "rituximab_mecfs", "a": "mecfs", "kind": "treatment", "disclosure": "2011-10-19", "doi": "10.1371/journal.pone.0026358", "scored": false,
-     "note": "cautionary: positive pilot 2011, negative RCT 2019 (10.7326/m18-1451); report rank only",
-     "targets": ["ncbi_mesh:D000069283"], "target_names": ["Rituximab"]}
-  ]
+ "_doc": "Gold set for lead-time backtesting (docs/validation.md). a = condition key whose literature is the source; targets = any-of entity refs 'db:id' whose rank is measured; kind = mechanism|treatment; disclosure = first public date (preprint if any); scored=false entries are reported but not scored. Targets mix vocabularies on purpose: MeSH headings (local corpus, curated indexing) and PubTator gene/disease/chemical ids (relation graph); a method is scored on an entry only where at least one target is representable in its vocabulary, and on all entries as a stricter number.",
+ "entries": [
+  {
+   "tag": "microclots",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2021-08-23",
+   "doi": "10.1186/s12933-021-01359-7",
+   "targets": [
+    "ncbi_mesh:D005337",
+    "ncbi_mesh:D000682",
+    "ncbi_mesh:D000979",
+    "ncbi_gene:2243",
+    "ncbi_gene:2244",
+    "ncbi_gene:2266",
+    "ncbi_gene:5345",
+    "ncbi_gene:5340"
+   ],
+   "target_names": [
+    "Fibrin",
+    "Amyloid",
+    "alpha-2-Antiplasmin",
+    "FGA",
+    "FGB",
+    "FGG",
+    "SERPINF2 (alpha-2-antiplasmin)",
+    "PLG (plasminogen)"
+   ]
+  },
+  {
+   "tag": "viral_persistence",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2021-06-23",
+   "doi": "10.3389/fmicb.2021.698169",
+   "targets": [
+    "ncbi_mesh:D000088562",
+    "ncbi_mesh:D017735"
+   ],
+   "target_names": [
+    "Persistent Infection",
+    "Virus Latency"
+   ]
+  },
+  {
+   "tag": "gpcr_autoantibodies",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2021-04-16",
+   "doi": "10.1016/j.jtauto.2021.100100",
+   "targets": [
+    "ncbi_mesh:D001323",
+    "ncbi_mesh:D043562",
+    "ncbi_gene:154",
+    "ncbi_gene:148",
+    "ncbi_gene:1129",
+    "ncbi_gene:185"
+   ],
+   "target_names": [
+    "Autoantibodies",
+    "Receptors, G-Protein-Coupled",
+    "ADRB2",
+    "ADRA1A",
+    "CHRM2",
+    "AGTR1"
+   ]
+  },
+  {
+   "tag": "circulating_spike",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2022-06-16",
+   "doi": "10.1101/2022.06.14.22276401",
+   "targets": [
+    "ncbi_mesh:D064370",
+    "ncbi_gene:43740568"
+   ],
+   "target_names": [
+    "Spike Glycoprotein, Coronavirus",
+    "S (SARS-CoV-2 spike gene)"
+   ]
+  },
+  {
+   "tag": "gut_antigen_persistence",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2022-05-01",
+   "doi": "10.1053/j.gastro.2022.04.037",
+   "targets": [
+    "ncbi_mesh:D064370",
+    "ncbi_gene:43740568",
+    "ncbi_mesh:D000088562"
+   ],
+   "target_names": [
+    "Spike Glycoprotein",
+    "S gene",
+    "Persistent Infection"
+   ]
+  },
+  {
+   "tag": "immune_profiling_cortisol_ebv",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2022-08-10",
+   "doi": "10.1101/2022.08.09.22278592",
+   "targets": [
+    "ncbi_mesh:D006854",
+    "ncbi_mesh:D004854",
+    "ncbi_mesh:D020031",
+    "ncbi_gene:2908"
+   ],
+   "target_names": [
+    "Hydrocortisone",
+    "Herpesvirus 4, Human",
+    "Epstein-Barr Virus Infections",
+    "NR3C1 (glucocorticoid receptor)"
+   ]
+  },
+  {
+   "tag": "serotonin",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2023-10-16",
+   "doi": "10.1016/j.cell.2023.09.013",
+   "targets": [
+    "ncbi_mesh:D012701",
+    "ncbi_mesh:D014364"
+   ],
+   "target_names": [
+    "Serotonin",
+    "Tryptophan"
+   ]
+  },
+  {
+   "tag": "wasf3",
+   "a": "mecfs",
+   "kind": "mechanism",
+   "disclosure": "2023-08-14",
+   "doi": "10.1073/pnas.2302738120",
+   "targets": [
+    "ncbi_gene:10810"
+   ],
+   "target_names": [
+    "WASF3"
+   ]
+  },
+  {
+   "tag": "complement",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2024-01-19",
+   "doi": "10.1126/science.adg7942",
+   "targets": [
+    "ncbi_mesh:D003167",
+    "ncbi_mesh:D003165",
+    "ncbi_mesh:D000090882",
+    "ncbi_gene:718",
+    "ncbi_gene:727",
+    "ncbi_gene:728",
+    "ncbi_gene:730"
+   ],
+   "target_names": [
+    "Complement Activation",
+    "Complement System Proteins",
+    "Thromboinflammation",
+    "C3",
+    "C5",
+    "C5AR1",
+    "C7"
+   ]
+  },
+  {
+   "tag": "muscle_mitochondria_pem",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2024-01-04",
+   "doi": "10.1038/s41467-023-44432-3",
+   "targets": [
+    "ncbi_mesh:D008928",
+    "ncbi_mesh:D018482",
+    "ncbi_mesh:D028361"
+   ],
+   "target_names": [
+    "Mitochondria",
+    "Muscle, Skeletal",
+    "Mitochondrial Diseases"
+   ]
+  },
+  {
+   "tag": "blood_brain_barrier",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2024-02-22",
+   "doi": "10.1038/s41593-024-01576-9",
+   "targets": [
+    "ncbi_mesh:D001812"
+   ],
+   "target_names": [
+    "Blood-Brain Barrier"
+   ]
+  },
+  {
+   "tag": "tissue_t_cells",
+   "a": "pasc",
+   "kind": "mechanism",
+   "disclosure": "2024-07-03",
+   "doi": "10.1126/scitranslmed.adk3295",
+   "targets": [
+    "ncbi_mesh:D013601",
+    "ncbi_mesh:D000088562"
+   ],
+   "target_names": [
+    "T-Lymphocytes",
+    "Persistent Infection"
+   ]
+  },
+  {
+   "tag": "ebv_ms",
+   "a": "multiple_sclerosis",
+   "kind": "mechanism",
+   "disclosure": "2022-01-21",
+   "doi": "10.1126/science.abj8222",
+   "scored": false,
+   "note": "needs a tier-3 MS corpus that does not presuppose EBV; the ebv_ms condition query leaks the answer",
+   "targets": [
+    "ncbi_mesh:D004854",
+    "ncbi_mesh:D020031"
+   ],
+   "target_names": [
+    "Herpesvirus 4, Human",
+    "EBV Infections"
+   ]
+  },
+  {
+   "tag": "rituximab_mecfs",
+   "a": "mecfs",
+   "kind": "treatment",
+   "disclosure": "2011-10-19",
+   "doi": "10.1371/journal.pone.0026358",
+   "scored": false,
+   "note": "cautionary: positive pilot 2011, negative RCT 2019 (10.7326/m18-1451); report rank only",
+   "targets": [
+    "ncbi_mesh:D000069283"
+   ],
+   "target_names": [
+    "Rituximab"
+   ]
+  }
+ ]
 }
