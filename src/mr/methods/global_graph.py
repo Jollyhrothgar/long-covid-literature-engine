@@ -48,48 +48,86 @@ def _types(g, ids: list[int]) -> dict[int, tuple[str, str]]:
     return out
 
 
-@register("abc_global")
-def abc_global(con, a_papers, cutoff, kind, condition_key=None, max_intermediates: int = 200, min_ax: int = 2, **kw):
-    g = pb.connect()
+def _intermediates(g, con, cutoff, condition_key, max_intermediates, min_ax):
     a_ids = a_entities(g, con, condition_key)
     if not a_ids:
-        return []
+        return a_ids, {}, [], {}
     known = _neighbours(g, a_ids, cutoff)
     year = int(cutoff[:4])
     total_pmids = g.execute("SELECT count(*) FROM pmid_dates WHERE pub_date < ?", (cutoff,)).fetchone()[0] or 1
-    xs = [(e, n) for e, n in known.items() if n >= min_ax]
-    xs.sort(key=lambda x: -x[1])
-    x_ids = []
+    xs = sorted(((e, n) for e, n in known.items() if n >= min_ax), key=lambda x: -x[1])
+    x_ids, deg = [], {}
     for e, n in xs:
-        if total_pmids >= 10_000:  # generic filter is meaningless on tiny graphs
-            d = g.execute("SELECT coalesce(sum(n), 0) FROM entity_year WHERE e=? AND year < ?", (e, year)).fetchone()[0]
-            if d / total_pmids > GENERIC_LIMIT:
-                continue
+        d = g.execute("SELECT coalesce(sum(n), 0) FROM entity_year WHERE e=? AND year < ?", (e, year)).fetchone()[0]
+        if total_pmids >= 10_000 and d / total_pmids > GENERIC_LIMIT:
+            continue
         x_ids.append(e)
+        deg[e] = d
         if len(x_ids) >= max_intermediates:
             break
-    if not x_ids:
-        return []
-    ph = ",".join("?" * len(x_ids))
+    return a_ids, known, x_ids, deg
+
+
+def _paths(g, x_ids: list[int], cutoff: str) -> dict[int, dict[int, int]]:
+    """c -> {x: n_pmids}: one small indexed GROUP BY per intermediate instead of one giant temp b-tree."""
     dc = pb.days(cutoff)
-    q = f"""SELECT c, count(DISTINCT x) n_x, count(DISTINCT pmid) n_p FROM (
-              SELECT s x, o c, pmid FROM grel_dated WHERE s IN ({ph}) AND d < ?
-              UNION ALL
-              SELECT o x, s c, pmid FROM grel_dated WHERE o IN ({ph}) AND d < ?)
-            GROUP BY c"""
-    rows = g.execute(q, (*x_ids, dc, *x_ids, dc)).fetchall()
-    types = _types(g, [r[0] for r in rows])
+    out: dict[int, dict[int, int]] = {}
+    for x in x_ids:
+        for c, n in g.execute("SELECT o, count(DISTINCT pmid) FROM grel_dated WHERE s=? AND d<? GROUP BY o", (x, dc)):
+            out.setdefault(c, {})[x] = out.get(c, {}).get(x, 0) + n
+        for c, n in g.execute("SELECT s, count(DISTINCT pmid) FROM grel_dated WHERE o=? AND d<? GROUP BY s", (x, dc)):
+            out.setdefault(c, {})[x] = out.get(c, {}).get(x, 0) + n
+    return out
+
+
+def _rank(g, paths, known, a_ids, kind, score_fn) -> list[tuple[str, float]]:
+    types = _types(g, list(paths))
     want = KIND_TYPES.get(kind, KIND_TYPES["mechanism"])
     out = []
-    for c, n_x, n_p in rows:
+    for c, xs in paths.items():
         if c in known or c in a_ids:
             continue
         t = types.get(c)
         if not t or t[0] not in want:
             continue
-        out.append((ref(*t), n_x * math.log1p(n_p)))
+        out.append((ref(*t), score_fn(c, xs)))
     out.sort(key=lambda x: -x[1])
     return out
+
+
+@register("abc_global")
+def abc_global(con, a_papers, cutoff, kind, condition_key=None, max_intermediates: int = 200, min_ax: int = 2, **kw):
+    """Swanson open discovery on the PubMed-wide graph: candidates C not linked to A before cutoff, scored by the
+    number of distinct intermediates X (linked to A) that are linked to C, times log of supporting papers."""
+    g = pb.connect()
+    a_ids, known, x_ids, deg = _intermediates(g, con, cutoff, condition_key, max_intermediates, min_ax)
+    if not x_ids:
+        return []
+    paths = _paths(g, x_ids, cutoff)
+    return _rank(g, paths, known, a_ids, kind, lambda c, xs: len(xs) * math.log1p(sum(xs.values())))
+
+
+@register("dwpc_global")
+def dwpc_global(con, a_papers, cutoff, kind, condition_key=None, max_intermediates: int = 300, min_ax: int = 2, damping: float = 0.4, **kw):
+    """Degree-weighted path count (Rephetio-style): each A-X-C path is weighted by (deg_X * deg_C)^-damping so that
+    hub intermediates ('Inflammation') and hub candidates contribute less than specific ones."""
+    g = pb.connect()
+    a_ids, known, x_ids, deg = _intermediates(g, con, cutoff, condition_key, max_intermediates, min_ax)
+    if not x_ids:
+        return []
+    paths = _paths(g, x_ids, cutoff)
+    year = int(cutoff[:4])
+    cdeg: dict[int, int] = {}
+    for i in range(0, len(paths), 900):
+        chunk = list(paths)[i : i + 900]
+        for e, n in g.execute(f"SELECT e, sum(n) FROM entity_year WHERE year < ? AND e IN ({','.join('?' * len(chunk))}) GROUP BY e", (year, *chunk)):
+            cdeg[e] = n
+
+    def score(c, xs):
+        dc_ = max(cdeg.get(c, 1), 1) ** damping
+        return sum(math.log1p(n) / (max(deg.get(x, 1), 1) ** damping) for x, n in xs.items()) / dc_
+
+    return _rank(g, paths, known, a_ids, kind, score)
 
 
 @register("popularity_global")
