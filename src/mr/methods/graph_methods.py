@@ -9,7 +9,9 @@ KIND_TYPES = {
     "treatment": {"global": ("chemical",), "mesh": ("chemical",)},
     "mechanism": {"global": ("disease", "chemical", "gene"), "mesh": ("disease", "chemical", "gene", "phenomenon", "anatomy", "mesh")},
 }
-GENERIC_LIMIT = 0.005
+# hub intermediates: exclude on the relation graph (they are cheap to skip and add noise); keep on the MeSH graph,
+# where 'COVID-19' is the bridge from PASC papers to the acute literature, and let dwpc down-weight them instead.
+GENERIC_LIMIT = {"global": 0.005, "mesh": 1.0}
 
 
 def _setup(g: G.Graph, con, cutoff, condition_key, max_intermediates, min_ax):
@@ -26,7 +28,7 @@ def _setup(g: G.Graph, con, cutoff, condition_key, max_intermediates, min_ax):
     x_ids, deg = [], {}
     for e, n in xs:
         d = g.degree(e, year)
-        if total >= 10_000 and d / total > GENERIC_LIMIT:
+        if total >= 10_000 and d / total > GENERIC_LIMIT[g.name]:
             continue
         x_ids.append(e)
         deg[e] = d
@@ -39,13 +41,13 @@ def _rank(g: G.Graph, paths, known, a_ids, kind, score_fn):
     types = g.types(list(paths))
     want = KIND_TYPES[kind if kind in KIND_TYPES else "mechanism"][g.name]
     out = []
-    for c, xs in paths.items():
+    for c, agg in paths.items():
         if c in known or c in a_ids:
             continue
         t = types.get(c)
         if not t or t[0] not in want:
             continue
-        out.append((g.ref_of(t), score_fn(c, xs)))
+        out.append((g.ref_of(t), score_fn(c, agg)))
     out.sort(key=lambda x: -x[1])
     return out
 
@@ -58,7 +60,7 @@ def make_methods(backend: str, factory):
         if not x_ids:
             return []
         paths = g.paths(x_ids, cutoff)
-        return _rank(g, paths, known, a_ids, kind, lambda c, xs: len(xs) * math.log1p(sum(xs.values())))
+        return _rank(g, paths, known, a_ids, kind, lambda c, agg: agg[0] * math.log1p(agg[1]))
 
     @register(f"dwpc_{backend}")
     def dwpc(con, a_papers, cutoff, kind, condition_key=None, max_intermediates=300, min_ax=2, damping=0.4, **kw):
@@ -66,11 +68,12 @@ def make_methods(backend: str, factory):
         a_ids, known, x_ids, deg = _setup(g, con, cutoff, condition_key, max_intermediates, min_ax)
         if not x_ids:
             return []
-        paths = g.paths(x_ids, cutoff)
+        xw = {x: 1.0 / (max(deg.get(x, 1), 1) ** damping) for x in x_ids}
+        paths = g.paths(x_ids, cutoff, xw)
         cdeg = g.degrees(list(paths), int(cutoff[:4]))
 
-        def score(c, xs):
-            return sum(math.log1p(n) / (max(deg.get(x, 1), 1) ** damping) for x, n in xs.items()) / (max(cdeg.get(c, 1), 1) ** damping)
+        def score(c, agg):
+            return agg[2] / (max(cdeg.get(c, 1), 1) ** damping)
 
         return _rank(g, paths, known, a_ids, kind, score)
 

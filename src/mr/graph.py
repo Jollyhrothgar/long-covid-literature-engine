@@ -76,15 +76,36 @@ class Graph:
                   UNION ALL SELECT s e, pmid FROM {self.table} WHERE o IN ({ph}) AND d >= ? AND d < ?) GROUP BY e"""
         return {r[0]: r[1] for r in self.con.execute(q, (*ids, floor, dc, *ids, floor, dc))}
 
-    def paths(self, x_ids: list[int], cutoff: str) -> dict[int, dict[int, int]]:
-        """c -> {x: n_docs}, one indexed pre-grouped query per intermediate."""
+    _xcache: dict[tuple, list[tuple[int, int]]] = {}
+
+    def x_links(self, x: int, cutoff: str) -> list[tuple[int, int]]:
+        """[(c, n_docs)] for one intermediate before cutoff; cached per process so methods sharing a cutoff reuse it."""
+        key = (self.name, x, cutoff)
+        hit = Graph._xcache.get(key)
+        if hit is not None:
+            return hit
         dc = days(cutoff)
-        out: dict[int, dict[int, int]] = {}
+        acc: dict[int, int] = {}
+        for c, n in self.con.execute(f"SELECT o, count(DISTINCT pmid) FROM {self.table} WHERE s=? AND d<? GROUP BY o", (x, dc)):
+            acc[c] = acc.get(c, 0) + n
+        for c, n in self.con.execute(f"SELECT s, count(DISTINCT pmid) FROM {self.table} WHERE o=? AND d<? GROUP BY s", (x, dc)):
+            acc[c] = acc.get(c, 0) + n
+        rows = list(acc.items())
+        if len(Graph._xcache) > 4000:
+            Graph._xcache.clear()
+        Graph._xcache[key] = rows
+        return rows
+
+    def paths(self, x_ids: list[int], cutoff: str, xw: dict[int, float] | None = None) -> dict[int, tuple[int, int, float]]:
+        """c -> (n_x, sum_docs, weighted_sum) where weighted_sum = sum over x of xw[x] * log1p(n_docs).
+        Aggregated incrementally so memory is three numbers per candidate, not a map per candidate."""
+        import math
+        out: dict[int, tuple[int, int, float]] = {}
         for x in x_ids:
-            for c, n in self.con.execute(f"SELECT o, count(DISTINCT pmid) FROM {self.table} WHERE s=? AND d<? GROUP BY o", (x, dc)):
-                out.setdefault(c, {})[x] = out.get(c, {}).get(x, 0) + n
-            for c, n in self.con.execute(f"SELECT s, count(DISTINCT pmid) FROM {self.table} WHERE o=? AND d<? GROUP BY s", (x, dc)):
-                out.setdefault(c, {})[x] = out.get(c, {}).get(x, 0) + n
+            w = xw.get(x, 1.0) if xw else 1.0
+            for c, n in self.x_links(x, cutoff):
+                nx, sn, ws = out.get(c, (0, 0, 0.0))
+                out[c] = (nx + 1, sn + n, ws + w * math.log1p(n))
         return out
 
     def resolve_refs(self, refs: set[str]) -> list[int]:
