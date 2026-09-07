@@ -137,12 +137,12 @@ Each candidate from section 3 goes through a fixed pipeline.
    Europe PMC and OpenAlex search for the pair, ClinicalTrials.gov query for
    the drug and condition, and RECOVER-TLC's public list. Output: novel,
    proposed-but-untested, in-trial, or established, with links.
-2. **Generation (Claude).** Given the graph paths and the supporting
-   sentences, write a structured hypothesis: proposed mechanism, prediction,
+2. **Generation (Claude Code skill).** Given the graph paths and the
+   supporting sentences, write a structured hypothesis: proposed mechanism, prediction,
    the strongest supporting and contradicting evidence with PMIDs, known
    contraindications and interactions (openFDA / DrugCentral), an experiment
    or trial design that would falsify it, and a calibrated confidence.
-3. **Critique (Claude, adversarial prompt).** Attack the hypothesis:
+3. **Critique (Claude Code skill, adversarial prompt).** Attack the hypothesis:
    entity-normalization errors, abbreviation collisions, confounding,
    publication bias, preprint-only support, circularity (C already implied by
    A's definition), safety. Critic can reject, downgrade, or request more
@@ -155,8 +155,19 @@ Each candidate from section 3 goes through a fixed pipeline.
    swipe promotes to a Markdown note with the full evidence trail; left swipe
    feeds back as a negative example for ranking.
 
-Agents are prompts plus tools, not a framework. A single Python module per
-role, sharing the SQLite store, is enough.
+Agents are prompts plus tools, not a framework. The LLM steps run inside
+Claude Code as skills (`/hypothesize <id>`, `/critique <id>`,
+`/extract-claims <pmids>`, `/novelty <id>`) that call a small project CLI
+(`mr`) to read and write the SQLite store, so they use the existing Claude
+Code subscription rather than the API. Batch work such as claim extraction
+over thousands of papers runs the same skills headlessly (`claude -p`) from
+a queue script, with gemma3:12b doing cheap pre-filtering so Claude only
+sees papers worth extracting. The API stays as an optional backend behind
+the same CLI if a batch ever needs it.
+
+Every LLM step is judged on labelled examples and planted false positives
+(see `docs/validation.md` section 2), never on lead time, because Claude
+already knows the discoveries in the gold set.
 
 ## 5. Validation harness (build before trusting anything)
 
@@ -181,22 +192,25 @@ paper_id), `hypotheses` (a, b_path, c, method, scores, status),
 `hypothesis_evidence`, `hypothesis_reviews` (critic output), `backtests`
 (cutoff, method, metrics, run date).
 
-## 7. Revised phase plan
+## 7. Phase plan (discovery engine, not a paper reader)
 
-| Phase | Deliverable |
-|---|---|
-| 0 | Corpus: LitCovid + Europe PMC + sister conditions, full-text XML, SQLite |
-| 1 | Citation graph and ranked reading lists |
-| 2 | Entity and relation layer: PubTator3 + Europe PMC annotations, normalized IDs |
-| 3 | Retrieval and QA (PaperQA2, embeddings, MCP server) |
-| 4 | Knowledge graph merge: Hetionet, PrimeKG, DRKG, CTD, Open Targets, ClinicalTrials |
-| 5 | Discovery methods 1 to 6 plus the backtest harness, reported together |
-| 6 | Hypothesis loop: novelty, generation, critique, ranking, triage UI, notes |
-| 7 | Optional: claim mining at scale, phenotype similarity, LINCS signature reversal |
+The product is the hypothesis table with evidence trails and the backtest
+report. Retrieval and RAG are internal tools the novelty and critique steps
+call; they get no UI of their own. The triage UI shows hypotheses, not
+papers. Reading lists are a by-product, not a deliverable.
 
-Phase 2 moves ahead of retrieval because the entity layer is what both
-discovery and good retrieval depend on. Phases 5 and 6 are where the
-project becomes generative; everything before them is substrate.
+| Phase | Deliverable | Done when |
+|---|---|---|
+| 0 | Substrate: corpus (LitCovid, Europe PMC, sister conditions), full-text XML, PubTator3 and Europe PMC entities and relations with dates and PMIDs, SQLite schema | `mr stats` reports papers, entities, dated relations for PASC and sister conditions |
+| 1 | Backtest harness with the gold set in `docs/validation.md`, baselines, negative control, report generator | Harness runs end to end on a co-occurrence baseline and produces the report |
+| 2 | Evidence graph: citation edges, merged open KGs with release dates, ID normalization | Time-sliced graph builds for any cutoff |
+| 3 | Candidate-generation methods 1 to 4 (transfer, ABC, link prediction, trial gap), each scored by the harness | Report shows which methods beat baselines at 12 months lead |
+| 4 | Hypothesis loop as Claude Code skills: novelty, generation, critique, ranking, with the `mr` CLI | A candidate goes from graph to reviewed hypothesis record without manual steps |
+| 5 | Triage UI (copied from personal-feed) over hypotheses, Markdown notes with evidence trails, weekly refresh | Weekly run produces new ranked hypotheses for swiping |
+| 6 | Optional: claim-level mining, phenotype similarity, LINCS signature reversal, PaperQA2 as a critic tool | Each added only if the harness shows a gain |
+
+The harness comes second, before any discovery method, so every method is
+built against a scoreboard from day one.
 
 ## 8. Honest caveats
 

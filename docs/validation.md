@@ -1,0 +1,102 @@
+# Validation: lead-time backtesting against known discoveries
+
+Date: 2026-09-07. The question every method must answer before its output is
+trusted: given only literature published before a landmark connection was
+made, how early and how highly does the method rank that connection?
+
+## 1. Design
+
+For each gold discovery, define the connection as normalized entities:
+A (condition), B (mechanism entity or entities), and where applicable C
+(intervention). Record the date of first public disclosure (preprint date if
+one exists; it is the earliest and the fairest cutoff).
+
+For cutoffs T = disclosure minus 0, 6, 12, 24 and 36 months:
+
+1. Rebuild the evidence graph using only papers with a publication date
+   before T. Every literature-derived edge carries the PMIDs that support it,
+   so filtering by date is exact. Curated graphs (Hetionet 2017, DRKG 2020,
+   PrimeKG 2023) are included only when their release date is before T.
+2. Run each candidate-generation method (`docs/discovery-design.md` section 3)
+   for A. Record the rank of the gold B (open discovery on mechanism) or the
+   gold C (treatment), and the rank when B is given (closed discovery).
+3. Report per method: lead time (earliest T at which the gold link ranks in
+   the top k, for k = 10, 50, 200), mean reciprocal rank across the gold set,
+   precision at k across the set at T = disclosure, and the same numbers for
+   a random-drug baseline and a raw co-occurrence-frequency baseline.
+4. Run a negative control: a condition with no plausible link to the gold B
+   or C. A method that "predicts" the gold link for the control is measuring
+   entity popularity, not connection.
+
+A method is kept only if it beats both baselines at 12 months lead on the
+majority of the gold set. Rerun the whole harness whenever the graph, an
+extractor, or a method changes; store every run in the `backtests` table.
+
+## 2. What the LLM steps can and cannot be backtested on
+
+Claude's training data includes all of these discoveries. Any step where
+Claude generates or ranks candidates by name cannot be evaluated by time
+slicing; it will "rediscover" microclots from memory. Therefore:
+
+- Candidate generation and ranking are graph and statistical methods, fully
+  backtestable.
+- Claude is used only downstream: claim extraction from a given paper
+  (evaluate against a hand-labelled sample, not by time), critique of a
+  given hypothesis, and prose synthesis. These are judged by held-out
+  labelled examples and by whether the critic catches planted false
+  positives (abbreviation collisions, extractor artefacts from the PubTator3
+  probe), not by lead time.
+- If an LLM-generated candidate step is ever added, it is evaluated only on
+  the general LBD benchmarks below, on the assumption that recall from
+  memory is a confound we cannot remove.
+
+## 3. Gold set
+
+Verified through Crossref on 2026-09-07. Lead-time targets are the mechanism
+connections; two are cautionary entries where the connection later failed or
+is contested, included so the harness also rewards methods that do not
+over-rank them.
+
+| Tag | Connection (A, B, C) | First disclosure | DOI | Cited by |
+|---|---|---|---|---|
+| Microclots | PASC, fibrinaloid microclots + antiplasmin, (anticoagulant / fibrinolytic) | 2021-08-23 | 10.1186/s12933-021-01359-7 | 500 |
+| Viral persistence overview | PASC, SARS-CoV-2 reservoir, (antivirals) | 2021-06-23 | 10.3389/fmicb.2021.698169 | 831 |
+| GPCR autoantibodies | PASC, functional autoantibodies against GPCRs, (BC007, IA) | 2021 | 10.1016/j.jtauto.2021.100100 | 333 |
+| Circulating spike | PASC, persistent circulating spike antigen | 2022-06-16 (medRxiv) | 10.1101/2022.06.14.22276401 | 40 |
+| Gut viral antigen | PASC, gut viral antigen persistence | 2022-08 | 10.1053/j.gastro.2022.04.037 | 275 |
+| Autopsy persistence | SARS-CoV-2, RNA persistence in brain and body | 2022-12-14 | 10.1038/s41586-022-05542-y | 840 |
+| Immune profiling | PASC, low cortisol + EBV reactivation + exhausted T cells | 2022-08-10 (medRxiv) | 10.1101/2022.08.09.22278592 | 135 |
+| Serotonin | PASC, peripheral serotonin reduction via viral RNA / interferon, (SSRI, 5-HTP) | 2023-10 | 10.1016/j.cell.2023.09.013 | 340 |
+| WASF3 | ME/CFS, WASF3 and mitochondrial respiration, (ER stress inhibitors) | 2023-08-14 | 10.1073/pnas.2302738120 | 34 |
+| Complement | PASC, complement dysregulation + thromboinflammation | 2024-01-19 | 10.1126/science.adg7942 | 409 |
+| Muscle PEM | PASC, skeletal muscle mitochondrial dysfunction after PEM | 2024-01-04 | 10.1038/s41467-023-44432-3 | 348 |
+| BBB | PASC brain fog, blood-brain barrier disruption | 2024-02-22 | 10.1038/s41593-024-01576-9 | 385 |
+| Tissue T cells | PASC, tissue T cell activation + viral RNA at 2 years | 2024-07-03 | 10.1126/scitranslmed.adk3295 | 107 |
+| EBV to MS | multiple sclerosis, EBV as necessary cause, (EBV vaccine / antivirals) | 2022-01-21 | 10.1126/science.abj8222 | 1928 |
+| Rituximab (cautionary) | ME/CFS, B cell depletion: positive pilot 2011, negative RCT 2019 | 2019-05-07 | 10.7326/m18-1451 | 84 |
+
+Add ME/CFS and POTS landmarks from the 1990s to 2010s as the sister-condition
+corpus is ingested (e.g. orthostatic intolerance in CFS, small fiber
+neuropathy in fibromyalgia and POTS, GPCR autoantibodies in POTS), so that
+the harness is not dominated by 2021 to 2024 events where the corpus is
+small and fast-moving.
+
+## 4. General LBD benchmarks
+
+The long COVID gold set is small and recent. Use the standard benchmarks as a
+second check that the machinery works at all:
+
+- Swanson's classic pairs: fish oil and Raynaud's (1986), magnesium and
+  migraine (1988), indomethacin and Alzheimer's, estrogen and Alzheimer's,
+  somatomedin C and arginine. Any LBD system is expected to recover these.
+- Time-sliced SemMedDB / MEDLINE benchmarks used by MOLIERE and AGATHA
+  (Sybrandt et al.): predict co-occurrence edges appearing after a cutoff
+  year for many random pairs. Gives a large-sample precision and recall
+  figure independent of our hand-picked set.
+
+## 5. Output
+
+A single Markdown report per run: table of methods by lead time, MRR, and
+precision at k on the long COVID set and on the general benchmarks, with
+the negative-control result. This report is a first-class deliverable and
+is what decides which methods feed the hypothesis loop.

@@ -145,10 +145,12 @@ ASReview for formal screening if a systematic-review-style question arises.
 
 The project is to generate hypotheses (missed connections and treatments), not only retrieve papers. See `docs/discovery-design.md` for the added substrate (PubTator3 relations, open knowledge graphs, sister-condition corpora), the discovery methods, the hypothesis loop, the backtest harness, and the revised phase plan that supersedes section 5.
 
-## 7. Decisions needed before building
+## 7. Decisions (recorded 2026-09-07)
 
-1. Scope: long COVID only (~30k) or long COVID plus ME/CFS, POTS, MCAS (~60k). Recommendation: the broad set, since the overlap is the stated interest.
-2. System of record: SQLite-first with optional Zotero export, or Zotero-first. Recommendation: SQLite-first. Zotero adds a second store and a GUI dependency.
-3. RAG engine: adopt PaperQA2, or write a thin pipeline like `personal-feed`. Recommendation: keep the corpus independent of either, trial PaperQA2 in Phase 2, fall back to a thin pipeline if its dependencies fight with Python 3.14.
-4. Synthesis model: Claude API (cost, quality) vs local gemma3:12b only. Recommendation: local for classification and triage, Claude for synthesis.
-5. Whether to reuse `personal-feed` code directly (import) or copy the triage UI. Recommendation: copy; the two projects will diverge.
+1. Approach: generative. The project is a discovery engine that proposes missed connections and treatments, not a paper reader. Design in `docs/discovery-design.md`.
+2. System of record: SQLite.
+3. Retrieval and RAG: whichever produces the best results, chosen by measurement. Methods are scored by lead-time backtesting against landmark discoveries (`docs/validation.md`); RAG is an internal tool for novelty checks and critique, not a deliverable.
+4. LLM steps: Claude Code skills and prompt templates over a project CLI, using the existing subscription; `claude -p` for batches; gemma3:12b for cheap pre-filtering; API only as an optional fallback.
+5. Triage UI: copy from `personal-feed`, pointed at hypotheses rather than papers.
+
+Open: scope breadth (decision 1 from the previous list). The discovery design assumes the broad set (PASC plus ME/CFS, POTS, MCAS and the sister conditions in `docs/discovery-design.md` section 2c) because transfer from older literatures is one of the main methods.
