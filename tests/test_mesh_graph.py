@@ -37,7 +37,7 @@ def test_mesh_graph_abc_recovers_planted_link(tmp_path, monkeypatch):
     pop = REGISTRY["popularity_mesh"](con, set(), "2020-01-01", "mechanism", condition_key="pasc")
     assert isinstance(pop, list)
     g = G.MeshGraph()
-    assert g.first_link(con, "pasc", {"ncbi_mesh:DC"}) == "2021-01-01"
+    assert g.first_link(con, "pasc", {"ncbi_mesh:DC"}) == "2021-01-01"  # only one linking paper: falls back to it
     assert g.first_link(con, "pasc", {"ncbi_mesh:DZ"}) is None
     from mr import backtest as bt
     gold = [{"tag": "planted", "a": "pasc", "kind": "mechanism", "disclosure": "2021-06-01", "targets": ["ncbi_mesh:DC"], "target_names": ["target"]}]
@@ -47,3 +47,13 @@ def test_mesh_graph_abc_recovers_planted_link(tmp_path, monkeypatch):
     assert by_off[6]["cutoff"] == "2020-07-01" and by_off[6]["rank"] == 1
     res2 = bt.run(con, gold, ["abc_mesh"], offsets=(0,), anchor="disclosure")
     assert res2["results"][0]["status"] == "known"
+
+
+def test_kth_date_ignores_single_outlier():
+    from datetime import date
+    from mr import graph as G
+    e = date(1970, 1, 1).toordinal()
+    rows = [(1, date(2007, 4, 20).toordinal() - e), (2, date(2021, 3, 1).toordinal() - e), (3, date(2021, 5, 1).toordinal() - e), (4, date(2021, 9, 1).toordinal() - e)]
+    assert G._kth_date(rows) == "2021-05-01"
+    assert G._kth_date(rows[:1]) == "2007-04-20"
+    assert G._kth_date([]) is None

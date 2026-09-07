@@ -13,10 +13,19 @@ from datetime import date
 from mr import config, db
 
 MESH_DB = config.DATA_DIR / "mesh_graph.sqlite"
+FIRST_LINK_K = 3  # first link = date of the k-th earliest linking doc, so one mis-tagged old paper cannot set the anchor
 
 
 def days(cutoff: str) -> int:
     return date.fromisoformat(cutoff).toordinal() - date(1970, 1, 1).toordinal()
+
+
+def _kth_date(rows: list[tuple[int, int]]) -> str | None:
+    """rows: (doc, d) ascending by d; returns the FIRST_LINK_K-th date, or the last if fewer docs exist."""
+    if not rows:
+        return None
+    d = rows[min(FIRST_LINK_K, len(rows)) - 1][1]
+    return date.fromordinal(date(1970, 1, 1).toordinal() + d).isoformat()
 
 
 class Graph:
@@ -126,10 +135,10 @@ class GlobalGraph(Graph):
         if not a or not t:
             return None
         pa, pt = ",".join("?" * len(a)), ",".join("?" * len(t))
-        r = self.con.execute(f"""SELECT min(d) FROM (
-              SELECT d FROM grel_dated WHERE s IN ({pa}) AND o IN ({pt})
-              UNION ALL SELECT d FROM grel_dated WHERE o IN ({pa}) AND s IN ({pt}))""", (*a, *t, *a, *t)).fetchone()
-        return date.fromordinal(date(1970, 1, 1).toordinal() + r[0]).isoformat() if r and r[0] is not None else None
+        rows = self.con.execute(f"""SELECT DISTINCT pmid, d FROM (
+              SELECT pmid, d FROM grel_dated WHERE s IN ({pa}) AND o IN ({pt})
+              UNION ALL SELECT pmid, d FROM grel_dated WHERE o IN ({pa}) AND s IN ({pt})) ORDER BY d LIMIT ?""", (*a, *t, *a, *t, FIRST_LINK_K)).fetchall()
+        return _kth_date(rows)
 
 
 class MeshGraph(Graph):
@@ -184,9 +193,9 @@ class MeshGraph(Graph):
         if not t:
             return None
         pt = ",".join("?" * len(t))
-        r = self.con.execute(f"""SELECT min(c.d) FROM cooc c JOIN paper_cond pc ON pc.paper_id = c.pmid AND pc.condition_key = ?
-                                 WHERE c.s IN ({pt}) OR c.o IN ({pt})""", (condition_key, *t, *t)).fetchone()
-        return date.fromordinal(date(1970, 1, 1).toordinal() + r[0]).isoformat() if r and r[0] is not None else None
+        rows = self.con.execute(f"""SELECT DISTINCT c.pmid, c.d FROM cooc c JOIN paper_cond pc ON pc.paper_id = c.pmid AND pc.condition_key = ?
+                                    WHERE c.s IN ({pt}) OR c.o IN ({pt}) ORDER BY c.d LIMIT ?""", (condition_key, *t, *t, FIRST_LINK_K)).fetchall()
+        return _kth_date(rows)
 
 
 def build_mesh_graph(main_con: sqlite3.Connection, progress=None) -> int:
