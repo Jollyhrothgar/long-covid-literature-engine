@@ -133,6 +133,29 @@ def annotate_epmc(condition: list[str] = CondOpt, tier: int = TierOpt, limit: in
 
 
 @app.command()
+def backtest(
+    method: list[str] = typer.Option(["random", "popularity", "abc"], "--method", "-m"),
+    offsets: str = typer.Option("0,6,12,24,36", help="months before disclosure"),
+    tag: list[str] = typer.Option(None, "--tag", help="only these gold tags"),
+    gold: str = typer.Option("gold/pasc_discoveries.json"),
+    report: str = typer.Option(None, help="write Markdown report here (default reports/backtest_<date>.md)"),
+    note: str = "",
+):
+    """Lead-time backtest of candidate-generation methods against the gold set."""
+    from mr import backtest as bt
+
+    con = db.connect()
+    res = bt.run(con, bt.load_gold(config.ROOT / gold), method, tuple(int(x) for x in offsets.split(",")), tag)
+    md = bt.to_markdown(res)
+    path = config.ROOT / (report or f"reports/backtest_{res['run_date'][:10]}.md")
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(md)
+    rid = bt.store(con, res, note)
+    out.print(md.split("## All ranks")[0])
+    out.print(f"stored as backtest #{rid}; report {path}")
+
+
+@app.command()
 def stats():
     """Corpus, entity and relation counts, per condition."""
     con = db.connect()
