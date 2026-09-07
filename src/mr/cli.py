@@ -1,0 +1,165 @@
+import json
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from mr import config, db
+from mr.conditions import CONDITIONS, select
+
+app = typer.Typer(help="mr: local-first discovery engine for long COVID and post-viral conditions", no_args_is_help=True)
+ingest_app = typer.Typer(help="Pull metadata into the local corpus", no_args_is_help=True)
+annotate_app = typer.Typer(help="Attach entities and relations to papers", no_args_is_help=True)
+app.add_typer(ingest_app, name="ingest")
+app.add_typer(annotate_app, name="annotate")
+out = Console()
+
+CondOpt = typer.Option(None, "--condition", "-c", help="Condition key (repeatable)")
+TierOpt = typer.Option(None, "--tier", "-t", help="Include conditions with tier <= N")
+LimitOpt = typer.Option(None, "--limit", "-n", help="Max papers to process")
+
+
+@app.command()
+def init():
+    """Create the database and load the condition registry."""
+    con = db.connect()
+    db.init(con)
+    out.print(f"initialised {config.DB_PATH} with {len(CONDITIONS)} conditions")
+
+
+@app.command()
+def conditions():
+    """List the condition registry."""
+    t = Table("key", "tier", "name", "mesh", "pubtator")
+    for c in CONDITIONS:
+        t.add_row(c.key, str(c.tier), c.name, c.mesh_id or "", c.pubtator_id or "")
+    out.print(t)
+
+
+@ingest_app.command("epmc")
+def ingest_epmc(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt):
+    """Search Europe PMC for each condition and upsert metadata plus abstracts."""
+    from mr.sources import epmc
+
+    con = db.connect()
+    db.init(con)
+    for c in select(condition, tier):
+        out.print(f"[bold]{c.key}[/] {c.epmc_query}")
+        seen, new = epmc.ingest_condition(con, c, max_records=limit, progress=lambda n: out.print(f"  {n} …", end="\r"))
+        con.commit()
+        out.print(f"  {seen} seen, {new} new")
+
+
+@ingest_app.command("litcovid")
+def ingest_litcovid(release: str = typer.Option(None, help="e.g. 2026W32; default latest"), no_fetch: bool = False):
+    """Tag PASC papers from the LitCovid Long COVID release; fetch metadata for PMIDs not yet in the corpus."""
+    from mr.sources import litcovid
+
+    con = db.connect()
+    db.init(con)
+    res = litcovid.ingest(con, release, fetch_missing=not no_fetch, progress=lambda i, n: out.print(f"  fetched {i}/{n}", end="\r"))
+    out.print(res)
+
+
+@app.command()
+def fulltext(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt, retry_errors: bool = False):
+    """Download OA full-text XML from Europe PMC for papers that have it."""
+    from mr.sources import epmc
+
+    con = db.connect()
+    where = "p.fulltext_status IS NULL AND (p.pmcid IS NOT NULL OR p.is_preprint=1) AND (p.is_oa=1 OR p.in_epmc=1 OR p.is_preprint=1)"
+    if retry_errors:
+        where = where.replace("p.fulltext_status IS NULL", "(p.fulltext_status IS NULL OR p.fulltext_status LIKE 'error%')")
+    rows = db.paper_ids_for(con, condition, tier, where, limit)
+    out.print(f"{len(rows)} papers to fetch")
+    stats: dict[str, int] = {}
+    for i, p in enumerate(rows, 1):
+        s = epmc.fetch_fulltext(con, p)
+        stats[s] = stats.get(s, 0) + 1
+        if i % 25 == 0:
+            con.commit()
+            out.print(f"  {i}/{len(rows)} {stats}", end="\r")
+    con.commit()
+    out.print(stats)
+
+
+@annotate_app.command("pubtator")
+def annotate_pubtator(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt, full: bool = typer.Option(True, help="Request full-text annotations where PubTator3 has PMC text")):
+    """Fetch PubTator3 entities and relations for papers with a PMID."""
+    from mr.sources import pubtator
+
+    con = db.connect()
+    rows = db.paper_ids_for(con, condition, tier, "p.pubtator_status IS NULL AND p.pmid IS NOT NULL", limit)
+    out.print(f"{len(rows)} papers to annotate")
+    tot_e = tot_r = 0
+    for i in range(0, len(rows), 100):
+        e, r = pubtator.annotate(con, rows[i : i + 100], full=full)
+        tot_e += e
+        tot_r += r
+        con.commit()
+        out.print(f"  {min(i + 100, len(rows))}/{len(rows)} entities={tot_e} relations={tot_r}", end="\r")
+    out.print(f"\nentities={tot_e} relations={tot_r}")
+
+
+@annotate_app.command("epmc")
+def annotate_epmc(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt):
+    """Fetch Europe PMC text-mined annotations (covers preprints and full text)."""
+    from mr.sources import epmc
+
+    con = db.connect()
+    rows = db.paper_ids_for(con, condition, tier, "p.epmc_annot_status IS NULL AND p.has_tm_terms=1", limit)
+    out.print(f"{len(rows)} papers to annotate")
+    done = 0
+    for i in range(0, len(rows), 8):
+        done += epmc.annotate(con, rows[i : i + 8])
+        if (i // 8) % 10 == 0:
+            con.commit()
+            out.print(f"  {min(i + 8, len(rows))}/{len(rows)} done={done}", end="\r")
+    con.commit()
+    out.print(f"\nannotated {done}")
+
+
+@app.command()
+def stats():
+    """Corpus, entity and relation counts, per condition."""
+    con = db.connect()
+    one = lambda sql, *a: con.execute(sql, a).fetchone()[0]  # noqa: E731
+    out.print(f"papers: {one('SELECT count(*) FROM papers')}  preprints: {one('SELECT count(*) FROM papers WHERE is_preprint=1')}  "
+              f"fulltext: {one('SELECT count(*) FROM fulltext')}  entities: {one('SELECT count(*) FROM entities')}  "
+              f"relations: {one('SELECT count(*) FROM relations')}")
+    t = Table("condition", "tier", "papers", "preprints", "fulltext", "pubtator", "epmc annot", "relations", "earliest", "latest")
+    for c in con.execute("SELECT * FROM conditions ORDER BY tier, key"):
+        row = con.execute(
+            """SELECT count(DISTINCT p.id) n, sum(p.is_preprint) pp,
+                      count(DISTINCT f.paper_id) ft,
+                      sum(CASE WHEN p.pubtator_status LIKE 'done%' THEN 1 ELSE 0 END) pt,
+                      sum(CASE WHEN p.epmc_annot_status='done' THEN 1 ELSE 0 END) ea,
+                      (SELECT count(*) FROM relations r JOIN paper_conditions pc2 ON pc2.paper_id=r.paper_id WHERE pc2.condition_key=?) rel,
+                      min(p.pub_date), max(p.pub_date)
+               FROM paper_conditions pc JOIN papers p ON p.id=pc.paper_id
+               LEFT JOIN fulltext f ON f.paper_id=p.id
+               WHERE pc.condition_key=?""",
+            (c["key"], c["key"]),
+        ).fetchone()
+        if row[0]:
+            t.add_row(c["key"], str(c["tier"]), *[str(x or 0) for x in row[:6]], str(row[6] or ""), str(row[7] or ""))
+    out.print(t)
+    runs = con.execute("SELECT source, params, started, finished, n_seen, n_new FROM ingest_runs ORDER BY id DESC LIMIT 5").fetchall()
+    if runs:
+        out.print("recent runs:", *[dict(r) for r in runs], sep="\n  ")
+
+
+@app.command()
+def sql(query: str, limit: int = 50):
+    """Run a read-only SQL query against the corpus."""
+    con = db.connect()
+    con.execute("PRAGMA query_only=ON")
+    rows = con.execute(query).fetchmany(limit)
+    if not rows:
+        out.print("(no rows)")
+        return
+    t = Table(*rows[0].keys())
+    for r in rows:
+        t.add_row(*[str(v)[:80] if v is not None else "" for v in r])
+    out.print(t)
+    _ = json

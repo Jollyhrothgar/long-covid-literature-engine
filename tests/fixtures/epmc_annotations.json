@@ -1,0 +1,478 @@
+[
+ {
+  "source": "MED",
+  "extId": "35195253",
+  "pmcid": "PMC8883497",
+  "annotations": [
+   {
+    "exact": "While we here focus on SARS-CoV-2, we note that all kinds of molecules have been shown to affect the extent of fibrinaloid clot formation, including iron, other amyloids, bacterial cell wall components, etc., and that we have observed them in a variety of chronic, inflammatory diseases including Alzheimer's [37,50,60\u201362], Parkinson's disease [37,48], Type 2 diabetes [37,38,62,63,213,214] (where the amyloid protein amylin [215\u2013217] is of course a well-known player) and rheumatoid arthritis [65,67].",
+    "tags": [
+     {
+      "name": "amylin",
+      "uri": "https://www.ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=ENSG00000121351"
+     },
+     {
+      "name": "rheumatoid arthritis",
+      "uri": "https://www.ebi.ac.uk/ols/ontologies/efo/terms?short_form=HP_0001370"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#opentargets-6c2471a361aee8b78754d5d5361468b4",
+    "type": "Gene Disease Relationship",
+    "section": "Article (http://semanticscience.org/resource/SIO_001029)",
+    "provider": "Open Targets Platform"
+   },
+   {
+    "exact": "Here, the finding [202] that S1 spike protein can itself persist in CD16+ Monocytes in PASC for up to 15 months post-infection is highly relevant, as the amplification of trigger proteins to make microclots as part of the clotting mechanism means that miniscule (and highly substoichiometric) amounts of suitable triggers can suffice [26,47].",
+    "tags": [
+     {
+      "name": "S1",
+      "uri": "https://www.ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=ENSG00000173692"
+     },
+     {
+      "name": "infection",
+      "uri": "https://www.ebi.ac.uk/ols/ontologies/efo/terms?short_form=EFO_0000544"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#opentargets-039734f87ce9bcfee02f5541f57ac01f",
+    "type": "Gene Disease Relationship",
+    "section": "Article (http://semanticscience.org/resource/SIO_001029)",
+    "provider": "Open Targets Platform"
+   },
+   {
+    "exact": "The present authors have focused on the \u2018triple treatment\u2019 for anticoagulation that involves an oral anticoagulant plus two drugs designed to decrease platelet activation (usually the P2Y12 inhibitor clopidogrel, plus low-dose aspirin).",
+    "tags": [
+     {
+      "name": "P2Y12",
+      "uri": "https://www.ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=ENSG00000169313"
+     },
+     {
+      "name": "aspirin",
+      "uri": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL25"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#opentargets-d20579aab4419dd740e281fc99397434",
+    "type": "Gene Drug Relationship",
+    "section": "Methods (http://purl.org/orb/Methods)",
+    "provider": "Open Targets Platform"
+   },
+   {
+    "exact": "The present authors have focused on the \u2018triple treatment\u2019 for anticoagulation that involves an oral anticoagulant plus two drugs designed to decrease platelet activation (usually the P2Y12 inhibitor clopidogrel, plus low-dose aspirin).",
+    "tags": [
+     {
+      "name": "P2Y12",
+      "uri": "https://www.ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=ENSG00000169313"
+     },
+     {
+      "name": "clopidogrel",
+      "uri": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1771"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#opentargets-92072fbce4bde5f6d488b3beff6b30bf",
+    "type": "Gene Drug Relationship",
+    "section": "Methods (http://purl.org/orb/Methods)",
+    "provider": "Open Targets Platform"
+   },
+   {
+    "exact": "Here, the finding [202] that S1 spike protein can itself persist in CD16+ Monocytes in PASC for up to 15 months post-infection is highly relevant, as the amplification of trigger proteins to make microclots as part of the clotting mechanism means that miniscule (and highly substoichiometric) amounts of suitable triggers can suffice [26,47].",
+    "tags": [
+     {
+      "name": "S1",
+      "uri": "https://www.ensembl.org/Homo_sapiens/Gene/Summary?db=core;g=ENSG00000173692"
+     },
+     {
+      "name": "infection",
+      "uri": "https://www.ebi.ac.uk/ols/ontologies/efo/terms?short_form=OBI_1110021"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#opentargets-8a9476b33f6bf4502affeaebf328c5eb",
+    "type": "Gene Disease Relationship",
+    "section": "Article (http://semanticscience.org/resource/SIO_001029)",
+    "provider": "Open Targets Platform"
+   },
+   {
+    "prefix": "microclots in long COVID/",
+    "exact": "PASC",
+    "postfix": ": origins and therapeutic",
+    "tags": [
+     {
+      "name": "postcovid condition",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C5433293"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-309439081b5ac299971f630bc1cfd99c",
+    "type": "Diseases",
+    "section": "Title (http://purl.org/dc/elements/1.1/title)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "sequelae of COVID (",
+    "exact": "PASC",
+    "postfix": "), usually referred to",
+    "tags": [
+     {
+      "name": "postcovid condition",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C5433293"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-381ed3b6aac74d7f8ef22c73edee9c9f",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "(a phenotype of",
+    "exact": "COVID-19",
+    "postfix": "), is a relatively",
+    "tags": [
+     {
+      "name": "caused by sarscov2",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C5203670"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-d75dc7e3de57bc6d409d09bae2586b3c",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "frequent consequence of SARS-",
+    "exact": "CoV-2 infection",
+    "postfix": "infection, in which",
+    "tags": [
+     {
+      "name": "asymptomatic 2019 novel coronavirus",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C5244047"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-d34f6c87a2e65e4aa2b0acfad58bbb4d",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "damage, inflammation, and",
+    "exact": "coagulopathies",
+    "postfix": "(dysfunctions of the",
+    "tags": [
+     {
+      "name": "dis blood coag",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C0005779"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-96dd751e58a337dafbef732cf149cb31",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "of the blood",
+    "exact": "coagulation",
+    "postfix": "system) persist long",
+    "tags": [
+     {
+      "name": "coagulation",
+      "uri": "http://identifiers.org/GO:0050817"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-f02e667c81412c1a85062d9ae92af06c",
+    "type": "Gene Ontology",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "after the initial",
+    "exact": "infection",
+    "postfix": ".",
+    "tags": [
+     {
+      "name": "infestations and infections",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C3714514"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-e60f8a082fb7e3c790943b727f5fe01d",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "similarities to other",
+    "exact": "post-viral syndromes",
+    "postfix": "syndromes, and to",
+    "tags": [
+     {
+      "name": "complaining of postviral syndrome",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C0476214"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-94900d9cf0b59a6b02a334a0fd69335f",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "syndromes, and to",
+    "exact": "myalgic encephalomyelitis/chronic fatigue syndrome",
+    "postfix": "encephalomyelitis/chronic fati",
+    "tags": [
+     {
+      "name": "chronic fatigue unspecified",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C0015674"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-c292b42e8f94628bc83885a2e3cd6145",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "tis/chronic fatigue syndrome (",
+    "exact": "ME/CFS",
+    "postfix": ").",
+    "tags": [
+     {
+      "name": "chronic fatigue unspecified",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C0015674"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-9dc95a51607cd8f247071e58e0749d30",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "those of acute",
+    "exact": "COVID-19",
+    "postfix": ".",
+    "tags": [
+     {
+      "name": "caused by sarscov2",
+      "uri": "http://linkedlifedata.com/resource/umls-concept/C5203670"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-b2d98e60c31c4d9a4fb71fbf32efceec",
+    "type": "Diseases",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "we discovered that",
+    "exact": "fibrinogen",
+    "postfix": "in blood can",
+    "tags": [
+     {
+      "name": "Fibrinogen",
+      "uri": "https://www.uniprot.org/uniprotkb/P22775/entry"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-79e2aabde6b17c40613d8b4435d7cccb",
+    "type": "Gene_Proteins",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "\u03b2-rich amyloids and",
+    "exact": "prions",
+    "postfix": ") is relatively resistant",
+    "tags": [
+     {
+      "name": "AltPrP",
+      "uri": "https://www.uniprot.org/uniprotkb/F7VJQ3/entry"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-2aec5ac649e73409a94b207df8fbe028",
+    "type": "Gene_Proteins",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "relatively resistant to",
+    "exact": "proteolysis",
+    "postfix": "(fibrinolysis).",
+    "tags": [
+     {
+      "name": "proteolysis",
+      "uri": "http://identifiers.org/GO:0006508"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-bb4f1aa21c16ef8450a54412a86285e5",
+    "type": "Gene Ontology",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "resistant to proteolysis (",
+    "exact": "fibrinolysis",
+    "postfix": ").",
+    "tags": [
+     {
+      "name": "fibrinolysis",
+      "uri": "http://identifiers.org/GO:0042730"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-6bb66a96960c71036b693ac4f1fa1637",
+    "type": "Gene Ontology",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "production of various",
+    "exact": "autoantibodies",
+    "postfix": ".",
+    "tags": [
+     {
+      "name": "MBN",
+      "uri": "https://www.uniprot.org/uniprotkb/P24158/entry"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-db0701cb7ce97f60aacd165c9d4669b0",
+    "type": "Gene_Proteins",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "with the stain",
+    "exact": "thioflavin T",
+    "postfix": "T and a",
+    "tags": [
+     {
+      "name": "thioflavine t",
+      "uri": "http://purl.obolibrary.org/obo/CHEBI_76023"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-37b4cb1925964128205ea9346698c65c",
+    "type": "Chemicals",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "and a simple",
+    "exact": "fluorescence",
+    "postfix": "microscope.",
+    "tags": [
+     {
+      "name": "fluorescence technology",
+      "uri": "http://purl.obolibrary.org/obo/MI_0051"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-e4f44721a50694d8797fcd13312ab95d",
+    "type": "Experimental Methods",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "",
+    "exact": "Fibrin",
+    "postfix": "amyloid microclots represent",
+    "tags": [
+     {
+      "name": "Fibrinogen",
+      "uri": "https://www.uniprot.org/uniprotkb/P22775/entry"
+     }
+    ],
+    "id": "http://europepmc.org/article/MED/35195253#europepmc-a5cfc271dd7b5428ebf600e8bd396b03",
+    "type": "Gene_Proteins",
+    "section": "Abstract (http://purl.org/dc/terms/abstract)",
+    "provider": "Europe PMC"
+   },
+   {
+    "prefix": "ol. 6, 35284\u201335303 ",
+    "exact": "10.18632/oncotarget.6074",
+    "postfix": "PMC474210526462180 ",
+    "tags": [
+     {
+      "name": "10.18632/oncotarget.6074",
+      "uri": "http://identifiers.org/doi:10.18632/oncotarget.6074"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#europepmc-bd00895fcba70adc6c8569dc22943e18",
+    "type": "Accession Numbers",
+    "section": "References (http://purl.org/orb/References)",
+    "provider": "Europe PMC",
+    "subType": "DOI"
+   },
+   {
+    "prefix": "Stem Cell Ther. 4, 51\u201359 ",
+    "exact": "10.5144/1658-3876.2011.51",
+    "postfix": "21727765 ",
+    "tags": [
+     {
+      "name": "10.5144/1658-3876.2011.51",
+      "uri": "http://identifiers.org/doi:10.5144/1658-3876.2011.51"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#europepmc-e243299c5aaed50a8c04145ac55c634e",
+    "type": "Accession Numbers",
+    "section": "References (http://purl.org/orb/References)",
+    "provider": "Europe PMC",
+    "subType": "DOI"
+   },
+   {
+    "prefix": "Toraks. 68, 353\u2013360 ",
+    "exact": "10.5578/tt.70351",
+    "postfix": "33448732 ",
+    "tags": [
+     {
+      "name": "10.5578/tt.70351",
+      "uri": "http://identifiers.org/doi:10.5578/tt.70351"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#europepmc-446ceacc856575fe1cb95dcb1fdd9541",
+    "type": "Accession Numbers",
+    "section": "References (http://purl.org/orb/References)",
+    "provider": "Europe PMC",
+    "subType": "DOI"
+   },
+   {
+    "prefix": "Square ",
+    "exact": "10.21203/rs.3.rs-1139035/v1",
+    "postfix": " ",
+    "tags": [
+     {
+      "name": "10.21203/rs.3.rs-1139035/v1",
+      "uri": "http://identifiers.org/doi:10.21203/rs.3.rs-1139035/v1"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#europepmc-5efe3bc6bd0764489b0ee8a83cea3046",
+    "type": "Accession Numbers",
+    "section": "References (http://purl.org/orb/References)",
+    "provider": "Europe PMC",
+    "subType": "DOI"
+   },
+   {
+    "prefix": "Square ",
+    "exact": "10.21203/rs.3.rs-1205453/v1",
+    "postfix": " ",
+    "tags": [
+     {
+      "name": "10.21203/rs.3.rs-1205453/v1",
+      "uri": "http://identifiers.org/doi:10.21203/rs.3.rs-1205453/v1"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#europepmc-57b9e75afa7a6623231a45b0d0de66fa",
+    "type": "Accession Numbers",
+    "section": "References (http://purl.org/orb/References)",
+    "provider": "Europe PMC",
+    "subType": "DOI"
+   },
+   {
+    "prefix": "Publica 44, e72 ",
+    "exact": "10.26633/RPSP.2020.72",
+    "postfix": "32547616PMC7286435 ",
+    "tags": [
+     {
+      "name": "10.26633/RPSP.2020.72",
+      "uri": "http://identifiers.org/doi:10.26633/RPSP.2020.72"
+     }
+    ],
+    "id": "http://europepmc.org/article/PMC/PMC8883497#europepmc-4372616ae34150789bc894aff57715a6",
+    "type": "Accession Numbers",
+    "section": "References (http://purl.org/orb/References)",
+    "provider": "Europe PMC",
+    "subType": "DOI"
+   }
+  ],
+  "fullTextIdList": [
+   "PMC8883497"
+  ]
+ }
+]
