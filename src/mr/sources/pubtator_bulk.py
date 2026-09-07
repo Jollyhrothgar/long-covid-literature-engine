@@ -224,8 +224,9 @@ def build_dated(con, progress=None) -> int:
     n = con.execute("SELECT count(*) FROM grel_dated").fetchone()[0]
     if progress:
         progress("rows", n)
-    con.execute("CREATE INDEX IF NOT EXISTS grd_s ON grel_dated(s, d)")
-    con.execute("CREATE INDEX IF NOT EXISTS grd_o ON grel_dated(o, d)")
+    # covering, pre-grouped: for a fixed s the rows come out ordered by o, so GROUP BY o needs no sort
+    con.execute("CREATE INDEX IF NOT EXISTS grd_sod ON grel_dated(s, o, d, pmid)")
+    con.execute("CREATE INDEX IF NOT EXISTS grd_osd ON grel_dated(o, s, d, pmid)")
     if progress:
         progress("indexed", n)
     con.execute("DROP TABLE IF EXISTS entity_year")

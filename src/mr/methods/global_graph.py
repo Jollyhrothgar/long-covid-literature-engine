@@ -11,7 +11,7 @@ from mr.sources import pubtator_bulk as pb
 
 _REF_DB = {"disease": "ncbi_mesh", "chemical": "ncbi_mesh", "gene": "ncbi_gene", "species": "ncbi_taxonomy"}
 KIND_TYPES = {"treatment": ("chemical",), "mechanism": ("disease", "chemical", "gene")}
-GENERIC_LIMIT = 0.02  # drop intermediates linked to more than this fraction of all dated PMIDs (e.g. 'Humans', 'Neoplasms')
+GENERIC_LIMIT = 0.005  # drop intermediates with relations in more than this fraction of dated PMIDs (hubs: 'Neoplasms', 'Inflammation')
 
 
 def ref(type_: str, db_id: str) -> str:
