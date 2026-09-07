@@ -164,7 +164,7 @@ class DateLookup:
             return date.fromordinal(self.ys[-1]).isoformat()
         x0, x1, y0, y1 = self.xs[i - 1], self.xs[i], self.ys[i - 1], self.ys[i]
         y = y0 + (y1 - y0) * (pmid - x0) / (x1 - x0)
-        return date.fromordinal(int(y)).isoformat()
+        return date.fromordinal(round(y)).isoformat()
 
 
 def materialise_dates(con, progress=None) -> int:
