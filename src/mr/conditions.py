@@ -19,12 +19,13 @@ class Condition:
     epmc_query: str
     mesh_id: str | None = None
     pubtator_id: str | None = None
+    min_date: str | None = None  # earliest plausible literature date; links dated before it are tagging noise
 
 
 CONDITIONS: list[Condition] = [
     Condition("pasc", "Post-acute sequelae of SARS-CoV-2 (long COVID)", 1,
               '("long covid" OR "long-covid" OR "post-acute sequelae" OR "post-COVID-19 condition" OR "post COVID-19 syndrome" OR "post-acute COVID" OR PASC)',
-              "D000094024", "@DISEASE_Post_Acute_COVID_19_Syndrome"),
+              "D000094024", "@DISEASE_Post_Acute_COVID_19_Syndrome", min_date="2020-03-01"),
     Condition("mecfs", "ME/CFS", 1,
               '("chronic fatigue syndrome" OR "myalgic encephalomyelitis" OR "systemic exertion intolerance disease")',
               "D015673", "@DISEASE_Fatigue_Syndrome_Chronic"),
@@ -58,7 +59,7 @@ CONDITIONS: list[Condition] = [
     Condition("post_dengue", "Post-dengue sequelae", 2,
               '(dengue AND (sequelae OR "post-dengue" OR "persistent symptoms"))'),
     Condition("misc", "MIS-C", 2,
-              '("multisystem inflammatory syndrome in children" OR "MIS-C")'),
+              '("multisystem inflammatory syndrome in children" OR "MIS-C")', min_date="2020-04-01"),
     Condition("post_influenza", "Post-influenza sequelae", 2,
               '(influenza AND ("post-viral fatigue" OR "postviral fatigue" OR "post-infectious fatigue" OR sequelae))'),
     Condition("ebv_ms", "EBV and multiple sclerosis", 2,
@@ -70,7 +71,7 @@ CONDITIONS: list[Condition] = [
               "D020275", "@DISEASE_Guillain_Barre_Syndrome"),
     Condition("covid19_acute", "COVID-19 (acute; context literature)", 3,
               '(TITLE:"COVID-19" OR TITLE:"SARS-CoV-2" OR TITLE:coronavirus) AND (SRC:MED OR SRC:PPR) NOT ("long covid" OR "post-acute sequelae" OR "post-COVID-19 condition")',
-              "D000086382", "@DISEASE_COVID_19"),
+              "D000086382", "@DISEASE_COVID_19", min_date="2019-12-01"),
     Condition("multiple_sclerosis", "Multiple sclerosis (context for the EBV gold entry)", 3,
               '(TITLE:"multiple sclerosis") AND (SRC:MED OR SRC:PPR)', "D009103", "@DISEASE_Multiple_Sclerosis"),
 ]

@@ -58,10 +58,37 @@ def test_abc_global_recovers_planted_link(tmp_path, monkeypatch):
     assert g.execute("SELECT count(*) FROM entity_year").fetchone()[0] > 0
     con = db.connect(tmp_path / "m.sqlite")
     db.init(con)
-    con.execute("UPDATE conditions SET mesh_id='DA' WHERE key='pasc'")
+    con.execute("UPDATE conditions SET mesh_id='DA', min_date=NULL WHERE key='pasc'")
     pb.build_dated(g)
     ranked = REGISTRY["abc_global"](con, set(), "2020-01-01", "mechanism", condition_key="pasc")
     assert ranked and ranked[0][0] == "ncbi_gene:777"
     assert all(r != "ncbi_gene:888" for r, _ in ranked)
     late = REGISTRY["abc_global"](con, set(), "2022-01-01", "mechanism", condition_key="pasc")
     assert all(r != "ncbi_gene:777" for r, _ in late), "after the discovery, 777 is known and no longer a candidate"
+
+
+def test_min_date_floor_ignores_pre_condition_links(tmp_path, monkeypatch):
+    """A spurious 1990 'PASC' relation must not make the target 'known' nor set the first-link anchor."""
+    from mr import db
+    from mr import graph as G
+
+    monkeypatch.setattr(pb, "GLOBAL_DB", tmp_path / "g.sqlite")
+    gz = tmp_path / "rel.gz"
+    with gzip.open(gz, "wt") as f:
+        f.write("5\tassociate\tChemical|MESH:DC\tDisease|MESH:DA\n")   # 1990 noise
+        f.write("50\tassociate\tChemical|MESH:DC\tDisease|MESH:DA\n")  # 2021 real
+        f.write("51\tassociate\tChemical|MESH:DC\tDisease|MESH:DA\n")
+        f.write("52\tassociate\tChemical|MESH:DC\tDisease|MESH:DA\n")
+    g = pb.connect()
+    pb.load_relations(g, gz)
+    g.executemany("INSERT INTO pmid_dates VALUES (?,?,1)", [(5, "1990-01-01"), (50, "2021-03-01"), (51, "2021-04-01"), (52, "2021-05-01")])
+    g.commit()
+    pb.build_dated(g)
+    con = db.connect(tmp_path / "m.sqlite")
+    db.init(con)
+    con.execute("UPDATE conditions SET mesh_id='DA', min_date='2020-03-01' WHERE key='pasc'")
+    gg = G.GlobalGraph()
+    assert gg.first_link(con, "pasc", {"ncbi_mesh:DC"}) == "2021-05-01"
+    a = gg.a_ids(con, "pasc")
+    assert gg.neighbours(a, "2021-01-01", G.min_days(con, "pasc")) == {}
+    assert len(gg.neighbours(a, "2021-01-01")) == 1

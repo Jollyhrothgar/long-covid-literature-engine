@@ -20,6 +20,12 @@ def days(cutoff: str) -> int:
     return date.fromisoformat(cutoff).toordinal() - date(1970, 1, 1).toordinal()
 
 
+def min_days(main_con, condition_key: str) -> int:
+    """Floor for edge dates when A is this condition (0 when the registry has no min_date)."""
+    row = main_con.execute("SELECT min_date FROM conditions WHERE key=?", (condition_key,)).fetchone()
+    return days(row[0]) if row and row[0] else 0
+
+
 def _kth_date(rows: list[tuple[int, int]]) -> str | None:
     """rows: (doc, d) ascending by d; returns the FIRST_LINK_K-th date, or the last if fewer docs exist."""
     if not rows:
@@ -59,16 +65,16 @@ class Graph:
     def total_docs(self, cutoff: str) -> int:
         return self.con.execute("SELECT count(*) FROM doc_dates WHERE d < ?", (days(cutoff),)).fetchone()[0] or 1
 
-    def neighbours(self, ids: list[int], cutoff: str) -> dict[int, int]:
-        """entity -> distinct docs before cutoff linking it (either direction) to any of ids."""
+    def neighbours(self, ids: list[int], cutoff: str, floor: int = 0) -> dict[int, int]:
+        """entity -> distinct docs in [floor, cutoff) linking it (either direction) to any of ids."""
         if not ids:
             return {}
         ph = ",".join("?" * len(ids))
         dc = days(cutoff)
         q = f"""SELECT e, count(DISTINCT pmid) FROM (
-                  SELECT o e, pmid FROM {self.table} WHERE s IN ({ph}) AND d < ?
-                  UNION ALL SELECT s e, pmid FROM {self.table} WHERE o IN ({ph}) AND d < ?) GROUP BY e"""
-        return {r[0]: r[1] for r in self.con.execute(q, (*ids, dc, *ids, dc))}
+                  SELECT o e, pmid FROM {self.table} WHERE s IN ({ph}) AND d >= ? AND d < ?
+                  UNION ALL SELECT s e, pmid FROM {self.table} WHERE o IN ({ph}) AND d >= ? AND d < ?) GROUP BY e"""
+        return {r[0]: r[1] for r in self.con.execute(q, (*ids, floor, dc, *ids, floor, dc))}
 
     def paths(self, x_ids: list[int], cutoff: str) -> dict[int, dict[int, int]]:
         """c -> {x: n_docs}, one indexed pre-grouped query per intermediate."""
@@ -135,9 +141,10 @@ class GlobalGraph(Graph):
         if not a or not t:
             return None
         pa, pt = ",".join("?" * len(a)), ",".join("?" * len(t))
+        fl = min_days(main_con, condition_key)
         rows = self.con.execute(f"""SELECT DISTINCT pmid, d FROM (
-              SELECT pmid, d FROM grel_dated WHERE s IN ({pa}) AND o IN ({pt})
-              UNION ALL SELECT pmid, d FROM grel_dated WHERE o IN ({pa}) AND s IN ({pt})) ORDER BY d LIMIT ?""", (*a, *t, *a, *t, FIRST_LINK_K)).fetchall()
+              SELECT pmid, d FROM grel_dated WHERE s IN ({pa}) AND o IN ({pt}) AND d >= ?
+              UNION ALL SELECT pmid, d FROM grel_dated WHERE o IN ({pa}) AND s IN ({pt}) AND d >= ?) ORDER BY d LIMIT ?""", (*a, *t, fl, *a, *t, fl, FIRST_LINK_K)).fetchall()
         return _kth_date(rows)
 
 
@@ -158,13 +165,13 @@ class MeshGraph(Graph):
     def a_ids(self, main_con, condition_key):
         return [-1]  # sentinel: neighbours() is overridden to use the paper set
 
-    def a_papers(self, condition_key: str, cutoff: str) -> list[int]:
-        return [r[0] for r in self.con.execute("SELECT paper_id FROM paper_cond WHERE condition_key=? AND d < ?", (condition_key, days(cutoff)))]
+    def a_papers(self, condition_key: str, cutoff: str, floor: int = 0) -> list[int]:
+        return [r[0] for r in self.con.execute("SELECT paper_id FROM paper_cond WHERE condition_key=? AND d >= ? AND d < ?", (condition_key, floor, days(cutoff)))]
 
-    def neighbours_of_condition(self, condition_key: str, cutoff: str) -> dict[int, int]:
+    def neighbours_of_condition(self, condition_key: str, cutoff: str, floor: int = 0) -> dict[int, int]:
         self.con.execute("DROP TABLE IF EXISTS temp.ap")
         self.con.execute("CREATE TEMP TABLE ap (paper_id INTEGER PRIMARY KEY)")
-        self.con.executemany("INSERT OR IGNORE INTO temp.ap VALUES (?)", [(p,) for p in self.a_papers(condition_key, cutoff)])
+        self.con.executemany("INSERT OR IGNORE INTO temp.ap VALUES (?)", [(p,) for p in self.a_papers(condition_key, cutoff, floor)])
         q = """SELECT e, count(DISTINCT pmid) FROM (
                  SELECT s e, pmid FROM cooc JOIN temp.ap ON temp.ap.paper_id = cooc.pmid
                  UNION ALL SELECT o e, pmid FROM cooc JOIN temp.ap ON temp.ap.paper_id = cooc.pmid) GROUP BY e"""
@@ -193,8 +200,9 @@ class MeshGraph(Graph):
         if not t:
             return None
         pt = ",".join("?" * len(t))
+        fl = min_days(main_con, condition_key)
         rows = self.con.execute(f"""SELECT DISTINCT c.pmid, c.d FROM cooc c JOIN paper_cond pc ON pc.paper_id = c.pmid AND pc.condition_key = ?
-                                    WHERE c.s IN ({pt}) OR c.o IN ({pt}) ORDER BY c.d LIMIT ?""", (condition_key, *t, *t, FIRST_LINK_K)).fetchall()
+                                    WHERE (c.s IN ({pt}) OR c.o IN ({pt})) AND c.d >= ? ORDER BY c.d LIMIT ?""", (condition_key, *t, *t, fl, FIRST_LINK_K)).fetchall()
         return _kth_date(rows)
 
 

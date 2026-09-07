@@ -10,6 +10,7 @@ def test_mesh_graph_abc_recovers_planted_link(tmp_path, monkeypatch):
     monkeypatch.setattr(db.config, "DB_PATH", tmp_path / "m.sqlite")
     con = db.connect(tmp_path / "m.sqlite")
     db.init(con)
+    con.execute("UPDATE conditions SET min_date=NULL WHERE key='pasc'")
     ea = db.entity_id(con, "disease", "ncbi_mesh", "DA", "A")
     ex = db.entity_id(con, "chemical", "ncbi_mesh", "DX", "X")
     ec = db.entity_id(con, "gene", "ncbi_mesh", "DC", "target")

@@ -13,12 +13,13 @@ GENERIC_LIMIT = 0.005
 
 
 def _setup(g: G.Graph, con, cutoff, condition_key, max_intermediates, min_ax):
+    floor = G.min_days(con, condition_key)
     if isinstance(g, G.MeshGraph):
         a_ids: list[int] = []
-        known = g.neighbours_of_condition(condition_key, cutoff)
+        known = g.neighbours_of_condition(condition_key, cutoff, floor)
     else:
         a_ids = g.a_ids(con, condition_key)
-        known = g.neighbours(a_ids, cutoff) if a_ids else {}
+        known = g.neighbours(a_ids, cutoff, floor) if a_ids else {}
     year = int(cutoff[:4])
     total = g.total_docs(cutoff)
     xs = sorted(((e, n) for e, n in known.items() if n >= min_ax), key=lambda x: -x[1])

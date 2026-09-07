@@ -6,7 +6,7 @@ from mr.conditions import CONDITIONS
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS conditions (
-  key TEXT PRIMARY KEY, name TEXT, tier INTEGER, mesh_id TEXT, pubtator_id TEXT, epmc_query TEXT);
+  key TEXT PRIMARY KEY, name TEXT, tier INTEGER, mesh_id TEXT, pubtator_id TEXT, epmc_query TEXT, min_date TEXT);
 
 CREATE TABLE IF NOT EXISTS papers (
   id INTEGER PRIMARY KEY,
@@ -79,7 +79,7 @@ def connect(path=None) -> sqlite3.Connection:
     return con
 
 
-MIGRATIONS = {"papers": {"mesh_headings": "TEXT", "chemicals": "TEXT", "keywords": "TEXT"}}
+MIGRATIONS = {"papers": {"mesh_headings": "TEXT", "chemicals": "TEXT", "keywords": "TEXT"}, "conditions": {"min_date": "TEXT"}}
 
 
 def init(con: sqlite3.Connection) -> None:
@@ -90,8 +90,8 @@ def init(con: sqlite3.Connection) -> None:
             if col not in have:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
     con.executemany(
-        "INSERT OR REPLACE INTO conditions VALUES (?,?,?,?,?,?)",
-        [(c.key, c.name, c.tier, c.mesh_id, c.pubtator_id, c.epmc_query) for c in CONDITIONS],
+        "INSERT OR REPLACE INTO conditions VALUES (?,?,?,?,?,?,?)",
+        [(c.key, c.name, c.tier, c.mesh_id, c.pubtator_id, c.epmc_query, c.min_date) for c in CONDITIONS],
     )
     con.commit()
 
