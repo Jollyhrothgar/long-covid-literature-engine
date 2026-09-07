@@ -49,6 +49,14 @@ def representable(con, method: str, refs: set[str]) -> bool:
             if g.execute("SELECT 1 FROM gentities WHERE db_id=? LIMIT 1", (dbid,)).fetchone():
                 return True
         return False
+    if method.endswith("_mesh"):
+        from mr import graph as G
+        g = G.MeshGraph()
+        for ref in refs:
+            dbn, dbid = ref.split(":", 1)
+            if g.con.execute("SELECT 1 FROM entities WHERE db=? AND db_id=? LIMIT 1", (dbn, dbid)).fetchone():
+                return True
+        return False
     return targets_seen(con, refs) > 0
 
 

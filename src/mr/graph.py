@@ -1,0 +1,189 @@
+"""Time-sliced evidence graphs with one shape: edges(s, o, d, pmid) + entity_year(e, year, n).
+
+Two backends:
+- global: PubMed-wide PubTator3 relations (data/global.sqlite, table grel_dated, ids = gentities).
+- mesh:   co-occurrence of curated MeSH headings within local-corpus papers (data/mesh_graph.sqlite,
+          table cooc, ids = local entities). This is the classic Swanson/Arrowsmith substrate.
+Both expose entity refs 'db:db_id' so the harness scores them on one scoreboard.
+"""
+
+import sqlite3
+from datetime import date
+
+from mr import config, db
+
+MESH_DB = config.DATA_DIR / "mesh_graph.sqlite"
+
+
+def days(cutoff: str) -> int:
+    return date.fromisoformat(cutoff).toordinal() - date(1970, 1, 1).toordinal()
+
+
+class Graph:
+    table: str
+    name: str
+
+    def __init__(self, con: sqlite3.Connection):
+        self.con = con
+
+    def a_ids(self, main_con, condition_key: str) -> list[int]:
+        raise NotImplementedError
+
+    def ref(self, eid: int) -> str:
+        raise NotImplementedError
+
+    def types(self, ids: list[int]) -> dict[int, tuple[str, str]]:
+        raise NotImplementedError
+
+    def degree(self, eid: int, year: int) -> int:
+        r = self.con.execute("SELECT coalesce(sum(n), 0) FROM entity_year WHERE e=? AND year < ?", (eid, year)).fetchone()
+        return r[0] or 0
+
+    def degrees(self, ids: list[int], year: int) -> dict[int, int]:
+        out = {}
+        for i in range(0, len(ids), 900):
+            chunk = ids[i : i + 900]
+            for e, n in self.con.execute(f"SELECT e, sum(n) FROM entity_year WHERE year < ? AND e IN ({','.join('?' * len(chunk))}) GROUP BY e", (year, *chunk)):
+                out[e] = n
+        return out
+
+    def total_docs(self, cutoff: str) -> int:
+        return self.con.execute("SELECT count(*) FROM doc_dates WHERE d < ?", (days(cutoff),)).fetchone()[0] or 1
+
+    def neighbours(self, ids: list[int], cutoff: str) -> dict[int, int]:
+        """entity -> distinct docs before cutoff linking it (either direction) to any of ids."""
+        if not ids:
+            return {}
+        ph = ",".join("?" * len(ids))
+        dc = days(cutoff)
+        q = f"""SELECT e, count(DISTINCT pmid) FROM (
+                  SELECT o e, pmid FROM {self.table} WHERE s IN ({ph}) AND d < ?
+                  UNION ALL SELECT s e, pmid FROM {self.table} WHERE o IN ({ph}) AND d < ?) GROUP BY e"""
+        return {r[0]: r[1] for r in self.con.execute(q, (*ids, dc, *ids, dc))}
+
+    def paths(self, x_ids: list[int], cutoff: str) -> dict[int, dict[int, int]]:
+        """c -> {x: n_docs}, one indexed pre-grouped query per intermediate."""
+        dc = days(cutoff)
+        out: dict[int, dict[int, int]] = {}
+        for x in x_ids:
+            for c, n in self.con.execute(f"SELECT o, count(DISTINCT pmid) FROM {self.table} WHERE s=? AND d<? GROUP BY o", (x, dc)):
+                out.setdefault(c, {})[x] = out.get(c, {}).get(x, 0) + n
+            for c, n in self.con.execute(f"SELECT s, count(DISTINCT pmid) FROM {self.table} WHERE o=? AND d<? GROUP BY s", (x, dc)):
+                out.setdefault(c, {})[x] = out.get(c, {}).get(x, 0) + n
+        return out
+
+    def popularity(self, year: int, min_n: int = 3) -> list[tuple[int, int]]:
+        return self.con.execute("SELECT e, sum(n) n FROM entity_year WHERE year < ? GROUP BY e HAVING n >= ?", (year, min_n)).fetchall()
+
+
+class GlobalGraph(Graph):
+    name = "global"
+    table = "grel_dated"
+    _REF_DB = {"disease": "ncbi_mesh", "chemical": "ncbi_mesh", "gene": "ncbi_gene", "species": "ncbi_taxonomy"}
+
+    def __init__(self):
+        from mr.sources import pubtator_bulk as pb
+        super().__init__(pb.connect())
+        self.con.execute("CREATE VIEW IF NOT EXISTS doc_dates AS SELECT pmid, CAST(julianday(pub_date) - 2440587.5 AS INTEGER) d FROM pmid_dates")
+
+    def a_ids(self, main_con, condition_key):
+        row = main_con.execute("SELECT mesh_id FROM conditions WHERE key=?", (condition_key,)).fetchone()
+        if not row or not row[0]:
+            return []
+        return [r[0] for r in self.con.execute("SELECT id FROM gentities WHERE type='disease' AND db_id=?", (row[0],))]
+
+    def types(self, ids):
+        out = {}
+        for i in range(0, len(ids), 900):
+            chunk = ids[i : i + 900]
+            for r in self.con.execute(f"SELECT id, type, db_id FROM gentities WHERE id IN ({','.join('?' * len(chunk))})", chunk):
+                out[r[0]] = (r[1], r[2])
+        return out
+
+    def ref_of(self, t: tuple[str, str]) -> str:
+        return f"{self._REF_DB.get(t[0], 'pubtator')}:{t[1]}"
+
+    def total_docs(self, cutoff):
+        return self.con.execute("SELECT count(*) FROM pmid_dates WHERE pub_date < ?", (cutoff,)).fetchone()[0] or 1
+
+
+class MeshGraph(Graph):
+    """Co-occurrence of curated MeSH headings in local-corpus papers. A = the condition's paper set,
+    so 'known' = headings already appearing in A's literature before the cutoff."""
+
+    name = "mesh"
+    table = "cooc"
+
+    def __init__(self):
+        MESH_DB.parent.mkdir(parents=True, exist_ok=True)
+        con = sqlite3.connect(MESH_DB)
+        con.execute("PRAGMA journal_mode=WAL")
+        con.execute("PRAGMA cache_size=-400000")
+        super().__init__(con)
+
+    def a_ids(self, main_con, condition_key):
+        return [-1]  # sentinel: neighbours() is overridden to use the paper set
+
+    def a_papers(self, condition_key: str, cutoff: str) -> list[int]:
+        return [r[0] for r in self.con.execute("SELECT paper_id FROM paper_cond WHERE condition_key=? AND d < ?", (condition_key, days(cutoff)))]
+
+    def neighbours_of_condition(self, condition_key: str, cutoff: str) -> dict[int, int]:
+        self.con.execute("DROP TABLE IF EXISTS temp.ap")
+        self.con.execute("CREATE TEMP TABLE ap (paper_id INTEGER PRIMARY KEY)")
+        self.con.executemany("INSERT OR IGNORE INTO temp.ap VALUES (?)", [(p,) for p in self.a_papers(condition_key, cutoff)])
+        q = """SELECT e, count(DISTINCT pmid) FROM (
+                 SELECT s e, pmid FROM cooc JOIN temp.ap ON temp.ap.paper_id = cooc.pmid
+                 UNION ALL SELECT o e, pmid FROM cooc JOIN temp.ap ON temp.ap.paper_id = cooc.pmid) GROUP BY e"""
+        return {r[0]: r[1] for r in self.con.execute(q)}
+
+    def types(self, ids):
+        out = {}
+        for i in range(0, len(ids), 900):
+            chunk = ids[i : i + 900]
+            for r in self.con.execute(f"SELECT id, type, db, db_id FROM entities WHERE id IN ({','.join('?' * len(chunk))})", chunk):
+                out[r[0]] = (r[1], f"{r[2]}:{r[3]}")
+        return out
+
+    def ref_of(self, t: tuple[str, str]) -> str:
+        return t[1]
+
+
+def build_mesh_graph(main_con: sqlite3.Connection, progress=None) -> int:
+    """Materialise data/mesh_graph.sqlite from paper_entities(source='mesh') in the main corpus."""
+    if MESH_DB.exists():
+        MESH_DB.unlink()
+    g = sqlite3.connect(MESH_DB)
+    g.execute("PRAGMA journal_mode=WAL")
+    g.execute("PRAGMA synchronous=OFF")
+    g.execute(f"ATTACH DATABASE '{config.DB_PATH}' AS m")
+    g.execute("CREATE TABLE entities AS SELECT id, type, db, db_id, name FROM m.entities WHERE db='ncbi_mesh' AND id IN (SELECT DISTINCT entity_id FROM m.paper_entities WHERE source='mesh')")
+    g.execute("CREATE UNIQUE INDEX ent_id ON entities(id)")
+    g.execute("""CREATE TABLE doc_dates AS SELECT p.id pmid, CAST(julianday(p.pub_date) - 2440587.5 AS INTEGER) d
+                 FROM m.papers p WHERE p.pub_date IS NOT NULL AND p.id IN (SELECT DISTINCT paper_id FROM m.paper_entities WHERE source='mesh')""")
+    g.execute("CREATE UNIQUE INDEX dd_pmid ON doc_dates(pmid)")
+    g.execute("""CREATE TABLE paper_cond AS SELECT DISTINCT pc.paper_id, pc.condition_key, dd.d
+                 FROM m.paper_conditions pc JOIN doc_dates dd ON dd.pmid = pc.paper_id""")
+    g.execute("CREATE INDEX pc_cond ON paper_cond(condition_key, d)")
+    if progress:
+        progress("entities+dates")
+    # pairs within a paper, s < o so each pair appears once; only headings marked as entities via MeSH linking
+    g.execute("""CREATE TABLE cooc AS
+                 SELECT a.entity_id s, b.entity_id o, dd.d d, a.paper_id pmid
+                 FROM m.paper_entities a JOIN m.paper_entities b ON b.paper_id = a.paper_id AND b.source='mesh' AND b.entity_id > a.entity_id
+                 JOIN doc_dates dd ON dd.pmid = a.paper_id
+                 WHERE a.source='mesh'""")
+    n = g.execute("SELECT count(*) FROM cooc").fetchone()[0]
+    if progress:
+        progress(f"cooc rows {n:,}")
+    g.execute("CREATE INDEX cooc_sod ON cooc(s, o, d, pmid)")
+    g.execute("CREATE INDEX cooc_osd ON cooc(o, s, d, pmid)")
+    g.execute("CREATE INDEX cooc_pmid ON cooc(pmid)")
+    g.execute("""CREATE TABLE entity_year AS
+                 SELECT e, CAST(strftime('%Y', d * 86400, 'unixepoch') AS INTEGER) year, count(*) n FROM (
+                   SELECT s e, d FROM cooc UNION ALL SELECT o e, d FROM cooc) GROUP BY e, year""")
+    g.execute("CREATE INDEX ey_e ON entity_year(e, year)")
+    g.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+    g.execute("INSERT INTO meta VALUES ('built', ?)", (db.now(),))
+    g.commit()
+    g.close()
+    return n

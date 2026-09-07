@@ -59,6 +59,7 @@ def test_abc_global_recovers_planted_link(tmp_path, monkeypatch):
     con = db.connect(tmp_path / "m.sqlite")
     db.init(con)
     con.execute("UPDATE conditions SET mesh_id='DA' WHERE key='pasc'")
+    pb.build_dated(g)
     ranked = REGISTRY["abc_global"](con, set(), "2020-01-01", "mechanism", condition_key="pasc")
     assert ranked and ranked[0][0] == "ncbi_gene:777"
     assert all(r != "ncbi_gene:888" for r, _ in ranked)

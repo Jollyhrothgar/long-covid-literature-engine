@@ -36,4 +36,4 @@ def refs_for(con, ranked: list[tuple[int, float]]) -> list[tuple[str, float]]:
     return out
 
 
-from mr.methods import baselines, global_graph  # noqa: E402,F401
+from mr.methods import baselines, graph_methods  # noqa: E402,F401

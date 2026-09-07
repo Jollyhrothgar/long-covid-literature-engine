@@ -99,6 +99,16 @@ def ingest_pubtator_dated():
     out.print(f"{pb.build_dated(g, progress=lambda k, n: out.print(f'  {k} {n:,}')):,} rows")
 
 
+@ingest_app.command("mesh-graph")
+def ingest_mesh_graph():
+    """Build data/mesh_graph.sqlite: time-sliced co-occurrence of curated MeSH headings in the corpus."""
+    from mr import graph as G
+
+    con = db.connect()
+    n = G.build_mesh_graph(con, progress=lambda m: out.print(f"  {m}"))
+    out.print(f"{n:,} co-occurrence rows")
+
+
 @app.command()
 def fulltext(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt, retry_errors: bool = False):
     """Download OA full-text XML from Europe PMC for papers that have it."""
