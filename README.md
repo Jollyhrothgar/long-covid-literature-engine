@@ -1,16 +1,64 @@
 # medical_research
 
 Personal, local-first discovery engine for long COVID (PASC) and overlapping
-post-viral / autoimmune conditions (ME/CFS, POTS, MCAS). It builds a dated
-evidence graph from open literature and preprints, proposes connections and
-treatments that the literature has not made, and scores each method by how
-far ahead of time it would have found known discoveries.
+post-viral / autoimmune conditions (ME/CFS, POTS, MCAS, fibromyalgia and other
+sister conditions). It builds a dated evidence graph from open literature and
+preprints, proposes connections and treatments that the literature has not
+made, and scores each method by how far ahead of time it would have found
+known discoveries.
 
-Status: design agreed, nothing built yet.
+Status: Phase 0 (substrate) and Phase 1 (backtest harness) built; corpus
+ingest in progress.
 
-- `docs/scoping.md` — verified data sources, tooling survey, corpus sizing, recommended phased approach, open decisions
-- `docs/discovery-design.md` — generative layer: entity/relation substrate, open knowledge graphs, discovery methods, hypothesis loop, backtest harness
-- `docs/validation.md` — lead-time backtesting against a verified gold set of landmark discoveries
-- `docs/seeds.md` — MeSH terms, search strings, mechanism clusters, landmark reviews for citation chasing
-- `scripts/probe_sources.sh` — re-run the live API probes behind the corpus-size numbers
-- `scripts/pubtator_transfer_demo.py` — naive cross-condition treatment transfer via PubTator3, with its known false positives
+## Layout
+
+- `docs/scoping.md` — verified data sources, tooling survey, corpus sizing, decisions
+- `docs/discovery-design.md` — generative layer: substrate, open knowledge graphs, discovery methods, hypothesis loop, phase plan
+- `docs/validation.md` — lead-time backtesting design
+- `docs/seeds.md` — MeSH terms, search strings, mechanism clusters, landmark reviews
+- `gold/pasc_discoveries.json` — hand-verified gold set of landmark connections with disclosure dates
+- `src/mr/` — the `mr` package: sources (Europe PMC, PubTator3, LitCovid, MeSH), SQLite schema, methods, backtest
+- `scripts/` — one-off probes and demos
+- `data/` (gitignored) — `mr.sqlite` corpus, `global.sqlite` PubMed-wide relation graph, full text, caches, logs
+- `reports/` — backtest reports
+
+## Setup
+
+```bash
+uv sync
+uv run mr init                       # create data/mr.sqlite and load the condition registry
+uv run mr conditions                 # list conditions and tiers
+```
+
+## Build the substrate
+
+```bash
+uv run mr ingest epmc                # metadata + abstracts + MeSH headings for tier 1-2 conditions (~290k records, ~1 h)
+uv run mr ingest litcovid            # tag PASC papers from the LitCovid Long COVID weekly release
+uv run mr ingest mesh                # MeSH descriptors; link curated headings as entities
+uv run mr annotate pubtator          # PubTator3 entities + relations per PMID (batches of 100)
+uv run mr annotate epmc -t 1         # Europe PMC text-mined annotations (covers preprints), tier 1
+uv run mr fulltext -t 1              # OA full-text XML from Europe PMC, tier 1
+uv run mr ingest pubtator-bulk       # PubMed-wide relation graph (40M rows) into data/global.sqlite, with PMID dates
+uv run mr ingest epmc -c covid19_acute   # tier-3 context literature when needed for backtests
+uv run mr stats
+```
+
+All ingest commands are resumable and record runs in `ingest_runs`.
+
+## Backtest
+
+```bash
+uv run mr backtest                                   # random, popularity, abc on the local corpus
+uv run mr backtest -m abc_global -m popularity_global # same over the PubMed-wide graph
+uv run mr auto-gold --condition pasc --kind treatment # emerging-link gold from the corpus itself
+uv run mr sql "SELECT ..."                            # read-only queries
+```
+
+Reports land in `reports/` and in the `backtests` table.
+
+## Tests
+
+```bash
+uv run pytest -q
+```
