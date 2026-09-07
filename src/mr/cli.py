@@ -74,6 +74,21 @@ def ingest_mesh(year: int = typer.Option(None), link: bool = typer.Option(True, 
         out.print(f"linked headings for {mesh.link_headings(con)} papers")
 
 
+@ingest_app.command("pubtator-bulk")
+def ingest_pubtator_bulk(skip_load: bool = False, samples: int = 3000):
+    """Load the PubMed-wide PubTator3 relation dump into data/global.sqlite and build PMID dates."""
+    from mr.sources import pubtator_bulk as pb
+
+    g = pb.connect()
+    if not skip_load:
+        n = pb.load_relations(g, progress=lambda n: out.print(f"  {n:,} relations", end="\r"))
+        out.print(f"\nloaded {n:,} relations")
+    out.print(f"exact dates from corpus: {pb.import_exact_dates(g, db.connect())}")
+    out.print(f"sampled dates: {pb.sample_dates(g, samples, progress=lambda i, n: out.print(f'  {i}/{n}', end='\r'))}")
+    out.print(f"interpolated dates: {pb.materialise_dates(g, progress=lambda i, n: out.print(f'  {i:,}/{n:,}', end='\r'))}")
+    out.print(json.dumps(pb.stats(g), indent=1))
+
+
 @app.command()
 def fulltext(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt, retry_errors: bool = False):
     """Download OA full-text XML from Europe PMC for papers that have it."""
