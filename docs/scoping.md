@@ -141,7 +141,11 @@ ranking. Notes live as Markdown in this repo (Obsidian-compatible).
 Phase 4, optional. ClinicalTrials.gov trial tracker, GEO/PRIDE dataset index,
 ASReview for formal screening if a systematic-review-style question arises.
 
-## 6. Decisions needed before building
+## 6. Generative extension
+
+The project is to generate hypotheses (missed connections and treatments), not only retrieve papers. See `docs/discovery-design.md` for the added substrate (PubTator3 relations, open knowledge graphs, sister-condition corpora), the discovery methods, the hypothesis loop, the backtest harness, and the revised phase plan that supersedes section 5.
+
+## 7. Decisions needed before building
 
 1. Scope: long COVID only (~30k) or long COVID plus ME/CFS, POTS, MCAS (~60k). Recommendation: the broad set, since the overlap is the stated interest.
 2. System of record: SQLite-first with optional Zotero export, or Zotero-first. Recommendation: SQLite-first. Zotero adds a second store and a GUI dependency.

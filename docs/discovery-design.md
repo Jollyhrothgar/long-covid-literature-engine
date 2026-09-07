@@ -1,0 +1,213 @@
+# Discovery layer: generating hypotheses, not just retrieving papers
+
+Date: 2026-09-07. Extends `docs/scoping.md`. Goal: use AI to surface
+connections and treatments that people may have missed, with provenance and a
+way to test whether the method actually works before trusting its output.
+
+## 1. Principle
+
+"Generative" here means hypothesis generation over a structured evidence
+graph, with every hypothesis carrying the literature paths that support it,
+a novelty check, an adversarial critique, and a backtest showing the method
+recovers discoveries that were later confirmed. Free-form LLM brainstorming
+over abstracts is cheap and produces plausible-sounding noise; the structure
+is what makes outputs worth a human's time.
+
+This is the literature-based discovery (LBD) lineage: Swanson's ABC model
+(fish oil and Raynaud's, 1986), SemMedDB predication graphs, Hetionet /
+Rephetio metapath scoring, DRKG (drug repurposing KG built for COVID-19), and
+2025 agent systems: FutureHouse's Robin (literature agents proposed ripasudil
+for dry AMD), Google's AI co-scientist (generate, debate, rank), MIT's
+SciAgents. None of these is long COVID specific. That is the opportunity.
+
+## 2. Substrate to add
+
+### 2a. Entity and relation layer (verified 2026-09-07)
+
+PubTator3 (NCBI, free, no key, bulk on FTP at `ftp.ncbi.nlm.nih.gov/pub/lu/PubTator3/`)
+annotates every PubMed abstract and PMC full text with normalized entities
+(disease MeSH, gene NCBI Gene ID, chemical MeSH, species, variants, cell
+lines) and extracted relations (treat, cause, associate, stimulate, inhibit,
+prevent, correlations). Live probe:
+
+| Entity | Relations in PubTator3 | Of which "treat" |
+|---|---|---|
+| Post-Acute COVID-19 Syndrome (`@DISEASE_Post_Acute_COVID_19_Syndrome`) | 2,094 | 523 |
+| Fatigue Syndrome, Chronic | | 293 |
+| Postural Orthostatic Tachycardia Syndrome | | 180 |
+| Fibromyalgia | | 358 |
+
+Endpoints: `pubtator3-api/search/`, `publications/export/biocjson?pmids=`,
+`relations?e1=&type=&e2=`, `entity/autocomplete/`. Entity IDs use underscores
+(`Post_Acute_COVID_19_Syndrome`), not hyphens.
+
+Europe PMC's Annotations API covers the same ground for its OA full text and
+adds Gene Ontology terms, experimental methods, and accession numbers. Use
+both; union by MeSH / Gene ID.
+
+Known noise, seen in the probe: "Paclitaxel treats PASC", "Levodopa treats
+POTS" (77 papers, almost certainly an abbreviation collision). Relation
+extraction has real precision and recall problems. Treat these edges as
+candidates with a paper count, never as facts.
+
+### 2b. Open knowledge graphs to merge
+
+| Graph | Content | Access |
+|---|---|---|
+| Hetionet | 47k nodes, 2.2M edges: compounds, genes, diseases, pathways, symptoms, side effects | open, JSON/TSV |
+| PrimeKG (Harvard) | 4M relations incl. drug indications, contraindications, phenotypes | open, Dataverse |
+| DRKG | drug repurposing KG built for COVID, with pretrained embeddings | open, GitHub |
+| CTD | chemical-gene-disease curated interactions | open, TSV |
+| Open Targets | disease-target associations, drug mechanisms, clinical precedence | open, GraphQL + Parquet |
+| ChEMBL / DrugCentral | drug targets, mechanisms, approval status | open |
+| Reactome / WikiPathways | pathways | open |
+| HPO / Mondo (Monarch) | phenotype and disease ontologies, phenotype-disease annotations | open |
+| ClinicalTrials.gov v2 | which drug has been trialled for which condition | open, already scoped |
+| openFDA labels / FAERS | contraindications, interactions, adverse events | open, optional |
+| LINCS L1000 | drug-induced transcriptomic signatures | open, optional, Phase 7 |
+
+Normalization: MeSH (from PubTator3) to Mondo / ChEBI / HGNC via the
+ontology cross-references shipped with Mondo and PrimeKG. UMLS is not needed.
+
+### 2c. Sister-condition corpus expansion
+
+The long COVID literature is young (2020 on) and sparse, so co-occurrence
+signals are weak. The ME/CFS literature goes back to the 1980s. Add the
+literature for conditions sharing mechanisms or phenotype so the graph has
+somewhere to transfer from:
+
+ME/CFS, POTS and dysautonomia, fibromyalgia, MCAS, post-Lyme, Q fever fatigue
+syndrome, post-Ebola syndrome, chikungunya arthritis, Gulf War illness,
+post-sepsis syndrome, post-ICU syndrome, post-dengue, MIS-C, EBV-associated
+MS and Sjogren's, Guillain-Barre, small fiber neuropathy, long influenza.
+
+## 3. Discovery methods
+
+Each method produces the same output shape: candidate (A, C) link, the B
+paths that support it, paper counts per edge, source databases, and a
+novelty score. Methods are ranked by backtest (section 5), not by intuition.
+
+1. **Cross-condition treatment transfer.** Treatments with evidence in a
+   sister condition, sharing a mechanism edge with PASC, absent from the PASC
+   literature and trials. Prototype run today (`scripts/pubtator_transfer_demo.py`):
+   ME/CFS yields 23 chemicals with 3+ papers not linked to PASC by PubTator3,
+   including valacyclovir and valganciclovir (herpesvirus reactivation
+   overlap), dichloroacetate (mitochondrial), low-dose aripiprazole,
+   Robuvit. Also yields midodrine and fludrocortisone, which are false
+   positives from extractor recall gaps. Hence the novelty check in section 4.
+2. **Swanson ABC over the merged graph.** Open discovery: A = PASC, B =
+   mechanism entities with strong cause/associate evidence (genes, cytokines,
+   pathways, metabolites, cell types), C = compounds acting on B (from ChEMBL,
+   Open Targets, CTD, Hetionet) with no A-C edge anywhere. Score with
+   Rephetio-style degree-weighted path counts over metapaths
+   (Compound-binds-Gene-associates-Disease, Compound-treats-Disease-resembles-Disease, and so on).
+   Closed discovery: user supplies A and C, system finds and ranks B chains.
+3. **Link prediction.** Train knowledge-graph embeddings (PyKEEN: TransE,
+   RotatE, ComplEx) or node2vec on the merged graph, predict missing
+   Compound-treats-PASC and Gene-associates-PASC edges. DRKG did exactly this
+   for acute COVID; we redo it for PASC with the added sister-condition edges.
+4. **Mechanism-to-trial gap analysis.** Mechanisms with many PASC papers
+   whose druggable targets (Open Targets tractability, approved drugs in
+   ChEMBL) have zero registered PASC trials. Cheap, concrete, directly
+   actionable. Output: ranked table of target, drug, evidence count, trial count.
+5. **Claim-level mining with an LLM.** Extract a structured claim table from
+   full text: subject, predicate, object, effect direction, evidence type
+   (in vitro, animal, observational, RCT, case report), sample size,
+   population, preprint flag. Then query for: findings reported once and
+   never replicated, contradictions between studies, mechanisms with no
+   downstream intervention, and "future work" statements never followed up.
+   Claude with structured outputs for extraction on the mechanistic subset
+   (roughly 8k papers), gemma3:12b for cheap pre-filtering.
+6. **Phenotype similarity.** Encode PASC subtype symptom profiles in HPO
+   terms; compute semantic similarity against all Monarch diseases; surface
+   diseases with similar phenotype and different aetiology whose treatments
+   are untested in PASC. Captures the "related autoimmune conditions" angle
+   without presupposing which conditions.
+7. **Signature reversal (optional, Phase 7).** Derive a PASC transcriptomic
+   signature from GEO datasets already listed in `docs/seeds.md`, query LINCS
+   L1000 for compounds whose signature reverses it. Standard drug repurposing
+   move; heavy on data wrangling.
+
+## 4. Hypothesis loop
+
+Each candidate from section 3 goes through a fixed pipeline.
+
+1. **Novelty check (librarian).** Not "absent from PubTator3 relations" but:
+   full-text co-occurrence of A and C in the local corpus (sentence level),
+   Europe PMC and OpenAlex search for the pair, ClinicalTrials.gov query for
+   the drug and condition, and RECOVER-TLC's public list. Output: novel,
+   proposed-but-untested, in-trial, or established, with links.
+2. **Generation (Claude).** Given the graph paths and the supporting
+   sentences, write a structured hypothesis: proposed mechanism, prediction,
+   the strongest supporting and contradicting evidence with PMIDs, known
+   contraindications and interactions (openFDA / DrugCentral), an experiment
+   or trial design that would falsify it, and a calibrated confidence.
+3. **Critique (Claude, adversarial prompt).** Attack the hypothesis:
+   entity-normalization errors, abbreviation collisions, confounding,
+   publication bias, preprint-only support, circularity (C already implied by
+   A's definition), safety. Critic can reject, downgrade, or request more
+   evidence, which triggers a targeted retrieval and a second pass.
+4. **Ranking.** Score = plausibility (from critique) x novelty x
+   actionability (approved drug beats tool compound; oral beats infusion).
+   Optionally a pairwise-comparison tournament with Elo, the AI co-scientist
+   pattern, when the candidate pool is over a few hundred.
+5. **Human triage.** Hypotheses land in the swipe UI from Phase 3. Right
+   swipe promotes to a Markdown note with the full evidence trail; left swipe
+   feeds back as a negative example for ranking.
+
+Agents are prompts plus tools, not a framework. A single Python module per
+role, sharing the SQLite store, is enough.
+
+## 5. Validation harness (build before trusting anything)
+
+Time-sliced backtesting is the standard LBD evaluation and long COVID gives a
+clean natural experiment. Build the graph from literature up to a cutoff
+(2021-12-31 and 2022-12-31), run every method, and check whether predicted
+Compound-treats-PASC links appear as trials or papers afterward. Known later
+developments to recover: baricitinib (RECOVER-TLC), low-dose naltrexone,
+metformin, extended nirmatrelvir, ivabradine, IVIG, BC007, anticoagulant
+triple therapy, LDN, nattokinase, semaglutide. Report precision at k and mean
+reciprocal rank per method, with a random-drug baseline and a negative
+control disease. Methods that fail to recover known findings are dropped or
+reweighted. Rerun the backtest whenever the graph or a method changes.
+
+## 6. Data model additions
+
+`entities` (id, type, mesh_id, gene_id, name), `mentions` (entity_id,
+paper_id, sentence, offset, source), `relations` (subject, predicate, object,
+paper_id, sentence, source, confidence), `kg_edges` (subject, predicate,
+object, source_db, provenance), `claims` (structured claim fields plus
+paper_id), `hypotheses` (a, b_path, c, method, scores, status),
+`hypothesis_evidence`, `hypothesis_reviews` (critic output), `backtests`
+(cutoff, method, metrics, run date).
+
+## 7. Revised phase plan
+
+| Phase | Deliverable |
+|---|---|
+| 0 | Corpus: LitCovid + Europe PMC + sister conditions, full-text XML, SQLite |
+| 1 | Citation graph and ranked reading lists |
+| 2 | Entity and relation layer: PubTator3 + Europe PMC annotations, normalized IDs |
+| 3 | Retrieval and QA (PaperQA2, embeddings, MCP server) |
+| 4 | Knowledge graph merge: Hetionet, PrimeKG, DRKG, CTD, Open Targets, ClinicalTrials |
+| 5 | Discovery methods 1 to 6 plus the backtest harness, reported together |
+| 6 | Hypothesis loop: novelty, generation, critique, ranking, triage UI, notes |
+| 7 | Optional: claim mining at scale, phenotype similarity, LINCS signature reversal |
+
+Phase 2 moves ahead of retrieval because the entity layer is what both
+discovery and good retrieval depend on. Phases 5 and 6 are where the
+project becomes generative; everything before them is substrate.
+
+## 8. Honest caveats
+
+- Drug repurposing for long COVID is already being mined by RECOVER-TLC,
+  PolyBio, and several DRKG-style groups. The differentiators here are the
+  sister-condition transfer, claim-level gap mining, and a personal filter on
+  what counts as interesting. Expect most top-ranked candidates to be
+  already known; the value is in the tail and in the evidence trails.
+- Extraction noise dominates naive novelty. The probe found both real leads
+  and obvious extractor artefacts in the same list. The novelty check and
+  critic exist to separate them; skipping them makes the output worthless.
+- Outputs are research hypotheses with evidence grades, not treatment
+  recommendations. Contraindication and interaction flags are shown on every
+  drug hypothesis for that reason.
