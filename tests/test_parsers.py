@@ -86,23 +86,21 @@ def test_epmc_to_paper_keeps_mesh_and_chemicals():
     assert json.loads(p["chemicals"]) == [["Autoantibodies", "0"]]
 
 
-def test_mesh_ascii_parse_and_link(con):
+def test_mesh_xml_parse_and_link(con, tmp_path):
     from mr.sources import mesh
-    text = """*NEWRECORD
-RECTYPE = D
-MH = Blood-Brain Barrier
-ENTRY = Barrier, Blood-Brain|T023|EQV|NRW|NLM (1966)|
-MN = A08.186.211.180
-MN = G07.203.300
-UI = D001812
-
-*NEWRECORD
-RECTYPE = D
-MH = Post-Acute COVID-19 Syndrome
-MN = C01.748.214.500
-UI = D000094024
-"""
-    recs = list(mesh.parse_ascii(text))
+    xml = """<?xml version="1.0"?>
+<DescriptorRecordSet>
+<DescriptorRecord><DescriptorUI>D001812</DescriptorUI><DescriptorName><String>Blood-Brain Barrier</String></DescriptorName>
+<TreeNumberList><TreeNumber>A08.186.211.180</TreeNumber><TreeNumber>G07.203.300</TreeNumber></TreeNumberList>
+<ConceptList><Concept><TermList><Term><String>Blood-Brain Barrier</String></Term><Term><String>Barrier, Blood-Brain</String></Term></TermList></Concept></ConceptList>
+</DescriptorRecord>
+<DescriptorRecord><DescriptorUI>D000094024</DescriptorUI><DescriptorName><String>Post-Acute COVID-19 Syndrome</String></DescriptorName>
+<TreeNumberList><TreeNumber>C01.748.214.500</TreeNumber></TreeNumberList>
+</DescriptorRecord>
+</DescriptorRecordSet>"""
+    xp = tmp_path / "desc.xml"
+    xp.write_text(xml)
+    recs = list(mesh.parse_xml(xp))
     assert [r["UI"] for r in recs] == ["D001812", "D000094024"]
     assert recs[0]["ENTRY"] == ["Barrier, Blood-Brain"]
     for r in recs:

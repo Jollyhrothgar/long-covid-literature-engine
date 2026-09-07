@@ -1,51 +1,50 @@
 """MeSH descriptors (public domain): name -> UI, tree numbers, entry terms.
 
-Source: NLM ASCII MeSH, https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/asciimesh/dYYYY.bin
+Source: NLM XML MeSH, https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/descYYYY.xml
+(the ASCII .bin files were withdrawn in 2026).
 """
 
 import json
 from datetime import date
 
+from lxml import etree
+
 from mr import config, db, http
 
-ASCII_URL = "https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/asciimesh/d{year}.bin"
+XML_URL = "https://nlmpubs.nlm.nih.gov/projects/mesh/MESH_FILES/xmlmesh/desc{year}.xml"
 
 
-def parse_ascii(text: str):
-    rec: dict = {}
-    for line in text.splitlines():
-        if line.startswith("*NEWRECORD"):
-            if rec.get("UI"):
-                yield rec
-            rec = {"MN": [], "ENTRY": []}
-            continue
-        if " = " not in line:
-            continue
-        k, v = line.split(" = ", 1)
-        if k == "MH":
-            rec["MH"] = v
-        elif k == "UI":
-            rec["UI"] = v
-        elif k == "MN":
-            rec["MN"].append(v)
-        elif k in ("ENTRY", "PRINT ENTRY"):
-            rec["ENTRY"].append(v.split("|")[0])
-    if rec.get("UI"):
-        yield rec
+def parse_xml(path):
+    """Stream DescriptorRecords: {UI, MH, MN: [tree numbers], ENTRY: [entry terms]}."""
+    for _, el in etree.iterparse(str(path), tag="DescriptorRecord"):
+        ui = el.findtext("DescriptorUI")
+        name = el.findtext("DescriptorName/String")
+        trees = [t.text for t in el.findall("TreeNumberList/TreeNumber") if t.text]
+        entries = []
+        for term in el.findall("ConceptList/Concept/TermList/Term/String"):
+            if term.text and term.text != name:
+                entries.append(term.text)
+        el.clear()
+        while el.getprevious() is not None:
+            del el.getparent()[0]
+        if ui and name:
+            yield {"UI": ui, "MH": name, "MN": trees, "ENTRY": entries}
 
 
 def ingest(con, year: int | None = None) -> int:
     year = year or date.today().year
-    cache = config.CACHE_DIR / f"d{year}.bin"
-    if not cache.exists():
-        r = http.get(ASCII_URL.format(year=year))
-        if r.status_code == 404 and year == date.today().year:
-            r = http.get(ASCII_URL.format(year=year - 1))
+    cache = config.CACHE_DIR / f"desc{year}.xml"
+    if not cache.exists() or cache.stat().st_size < 1_000_000:
+        r = http.get(XML_URL.format(year=year))
+        if (r.status_code != 200 or not r.content.lstrip().startswith(b"<?xml")) and year == date.today().year:
+            r = http.get(XML_URL.format(year=year - 1))
         r.raise_for_status()
+        if not r.content.lstrip().startswith(b"<?xml"):
+            raise RuntimeError(f"unexpected content from {r.url}")
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_bytes(r.content)
     n = 0
-    for rec in parse_ascii(cache.read_text(encoding="utf-8", errors="replace")):
+    for rec in parse_xml(cache):
         con.execute(
             "INSERT OR REPLACE INTO mesh_descriptors VALUES (?,?,?,?)",
             (rec["UI"], rec["MH"], json.dumps(rec["MN"]), json.dumps(rec["ENTRY"]) if rec["ENTRY"] else None),
