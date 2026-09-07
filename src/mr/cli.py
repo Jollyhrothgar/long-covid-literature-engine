@@ -61,6 +61,19 @@ def ingest_litcovid(release: str = typer.Option(None, help="e.g. 2026W32; defaul
     out.print(res)
 
 
+@ingest_app.command("mesh")
+def ingest_mesh(year: int = typer.Option(None), link: bool = typer.Option(True, help="Also link papers' MeSH headings into paper_entities")):
+    """Load MeSH descriptors (name, UI, tree numbers) and link papers' curated MeSH headings as entities."""
+    from mr.sources import mesh
+
+    con = db.connect()
+    db.init(con)
+    n = mesh.ingest(con, year)
+    out.print(f"{n} MeSH descriptors loaded")
+    if link:
+        out.print(f"linked headings for {mesh.link_headings(con)} papers")
+
+
 @app.command()
 def fulltext(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt, retry_errors: bool = False):
     """Download OA full-text XML from Europe PMC for papers that have it."""

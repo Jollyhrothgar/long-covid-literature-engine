@@ -75,3 +75,39 @@ def test_litcovid_release_parsing():
     assert rows[0][:5] == ["PMID", "Manual annotation", "Raw prediction", "Calibrated prediction", "Classification"]
     classes = {r[4] for r in rows[1:] if len(r) > 4}
     assert classes <= {"Relevant", "Irrelevant", "Uncertain"}
+
+
+def test_epmc_to_paper_keeps_mesh_and_chemicals():
+    r = {"source": "MED", "id": "1", "pubYear": "2024", "isOpenAccess": "N",
+         "meshHeadingList": {"meshHeading": [{"descriptorName": "Blood-Brain Barrier", "majorTopic_YN": "Y"}, {"descriptorName": "Humans", "majorTopic_YN": "N"}]},
+         "chemicalList": {"chemical": [{"name": "Autoantibodies", "registryNumber": "0"}]}}
+    p = epmc.to_paper(r)
+    assert json.loads(p["mesh_headings"]) == [["Blood-Brain Barrier", 1], ["Humans", 0]]
+    assert json.loads(p["chemicals"]) == [["Autoantibodies", "0"]]
+
+
+def test_mesh_ascii_parse_and_link(con):
+    from mr.sources import mesh
+    text = """*NEWRECORD
+RECTYPE = D
+MH = Blood-Brain Barrier
+ENTRY = Barrier, Blood-Brain|T023|EQV|NRW|NLM (1966)|
+MN = A08.186.211.180
+MN = G07.203.300
+UI = D001812
+
+*NEWRECORD
+RECTYPE = D
+MH = Post-Acute COVID-19 Syndrome
+MN = C01.748.214.500
+UI = D000094024
+"""
+    recs = list(mesh.parse_ascii(text))
+    assert [r["UI"] for r in recs] == ["D001812", "D000094024"]
+    assert recs[0]["ENTRY"] == ["Barrier, Blood-Brain"]
+    for r in recs:
+        con.execute("INSERT INTO mesh_descriptors VALUES (?,?,?,?)", (r["UI"], r["MH"], json.dumps(r["MN"]), None))
+    pid, _ = db.upsert_paper(con, {"epmc_id": "MED:1", "mesh_headings": json.dumps([["Blood-Brain Barrier", 1], ["Post-Acute COVID-19 Syndrome", 0], ["Unknown Heading", 0]])})
+    assert mesh.link_headings(con) == 1
+    rows = con.execute("SELECT e.type, e.db_id, pe.n_mentions FROM paper_entities pe JOIN entities e ON e.id=pe.entity_id WHERE pe.source='mesh' ORDER BY e.db_id").fetchall()
+    assert [tuple(r) for r in rows] == [("disease", "D000094024", 1), ("anatomy", "D001812", 2)]

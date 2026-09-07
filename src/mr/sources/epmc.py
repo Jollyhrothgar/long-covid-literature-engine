@@ -38,6 +38,9 @@ def to_paper(r: dict) -> dict:
     pub_types = [t for t in (r.get("pubTypeList") or {}).get("pubType", [])]
     ftl = (r.get("fullTextIdList") or {}).get("fullTextId", [])
     pmcid = r.get("pmcid") or next((x for x in ftl if str(x).startswith("PMC")), None)
+    mesh = [[m.get("descriptorName"), int(m.get("majorTopic_YN") == "Y")] for m in (r.get("meshHeadingList") or {}).get("meshHeading", [])]
+    chems = [[c.get("name"), c.get("registryNumber")] for c in (r.get("chemicalList") or {}).get("chemical", [])]
+    kws = (r.get("keywordList") or {}).get("keyword", [])
     return {
         "epmc_id": f"{src}:{r.get('id')}",
         "pmid": r.get("pmid"),
@@ -55,6 +58,9 @@ def to_paper(r: dict) -> dict:
         "cited_by_count": r.get("citedByCount"),
         "pub_types": json.dumps(pub_types) if pub_types else None,
         "license": r.get("license"),
+        "mesh_headings": json.dumps(mesh) if mesh else None,
+        "chemicals": json.dumps(chems) if chems else None,
+        "keywords": json.dumps(kws) if kws else None,
     }
 
 

@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS papers (
   is_preprint INTEGER DEFAULT 0, is_oa INTEGER DEFAULT 0, in_epmc INTEGER DEFAULT 0,
   has_tm_terms INTEGER DEFAULT 0, cited_by_count INTEGER, pub_types TEXT, license TEXT,
   fulltext_status TEXT, pubtator_status TEXT, epmc_annot_status TEXT,
+  mesh_headings TEXT,             -- JSON [[descriptor name, major topic 0/1], ...] from PubMed indexing
+  chemicals TEXT,                 -- JSON [[substance name, registry number], ...] from PubMed indexing
+  keywords TEXT,                  -- JSON [author keywords]
   first_seen TEXT, updated TEXT);
 CREATE INDEX IF NOT EXISTS papers_pmid ON papers(pmid);
 CREATE INDEX IF NOT EXISTS papers_pmcid ON papers(pmcid);
@@ -50,6 +53,10 @@ CREATE INDEX IF NOT EXISTS rel_object ON relations(object_id);
 CREATE TABLE IF NOT EXISTS fulltext (
   paper_id INTEGER PRIMARY KEY, format TEXT, path TEXT, bytes INTEGER, fetched TEXT);
 
+CREATE TABLE IF NOT EXISTS mesh_descriptors (
+  ui TEXT PRIMARY KEY, name TEXT, tree_numbers TEXT, entry_terms TEXT);
+CREATE INDEX IF NOT EXISTS mesh_name ON mesh_descriptors(name);
+
 CREATE TABLE IF NOT EXISTS ingest_runs (
   id INTEGER PRIMARY KEY, source TEXT, params TEXT, started TEXT, finished TEXT,
   n_seen INTEGER, n_new INTEGER, note TEXT);
@@ -71,8 +78,16 @@ def connect(path=None) -> sqlite3.Connection:
     return con
 
 
+MIGRATIONS = {"papers": {"mesh_headings": "TEXT", "chemicals": "TEXT", "keywords": "TEXT"}}
+
+
 def init(con: sqlite3.Connection) -> None:
     con.executescript(SCHEMA)
+    for table, cols in MIGRATIONS.items():
+        have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+        for col, typ in cols.items():
+            if col not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
     con.executemany(
         "INSERT OR REPLACE INTO conditions VALUES (?,?,?,?,?,?)",
         [(c.key, c.name, c.tier, c.mesh_id, c.pubtator_id, c.epmc_query) for c in CONDITIONS],
