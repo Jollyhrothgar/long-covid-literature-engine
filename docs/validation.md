@@ -94,7 +94,34 @@ second check that the machinery works at all:
   year for many random pairs. Gives a large-sample precision and recall
   figure independent of our hand-picked set.
 
-## 5. Output
+## 5. Findings from the first runs (2026-09-07)
+
+- **Landmark papers are rarely first mentions.** In both graphs the gold
+  targets were already linked to PASC before the landmark paper's date
+  (blood-brain barrier, mitochondria and fibrin all co-occur in PASC papers
+  from 2020-2021; serotonin is linked in the PubTator graph by 2021). The
+  landmark paper confirmed a circulating hypothesis. The harness therefore
+  anchors cutoffs to each target's **first link in the method's own graph**
+  (`--anchor first-link`, default) and reports entries whose target was
+  already known at a cutoff as `known`, excluded from the summaries, rather
+  than as misses. `--anchor disclosure` keeps the literal landmark date.
+- **Vocabulary matters.** PubTator's relation graph has no entity for
+  fibrin, autoantibodies, mitochondria or the blood-brain barrier; it knows
+  FGB, SERPINF2 and C5AR1. The curated MeSH heading graph has the concepts
+  but not the genes. Gold targets therefore list both, and summaries are
+  reported for all entries and for entries representable in the method's
+  vocabulary.
+- **Naive ABC and popularity do not work on their own.** First full run over
+  the PubMed-wide relation graph, anchored at disclosure: median rank in the
+  thousands, one hit in the top 50 across 12 scored entries, for all three of
+  popularity, ABC count and degree-weighted path count. That is the baseline
+  the real methods (link prediction, predicate-aware paths, sister-condition
+  transfer) have to beat; the report is in `reports/`.
+- **Speed.** Time-sliced queries need in-row dates and covering indexes
+  ordered (s, o, date, doc); with them each method call takes 3 to 8 seconds
+  on either graph, so a full run is minutes rather than hours.
+
+## 6. Output
 
 A single Markdown report per run: table of methods by lead time, MRR, and
 precision at k on the long COVID set and on the general benchmarks, with
