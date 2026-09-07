@@ -23,3 +23,31 @@ def test_load_and_interpolate(tmp_path, monkeypatch):
     assert lk(999) == "2002-01-01"
     assert pb.materialise_dates(con) == 1
     assert con.execute("SELECT pub_date, exact FROM pmid_dates WHERE pmid=200").fetchone() == ("2001-01-01", 0)
+
+
+def test_abc_global_recovers_planted_link(tmp_path, monkeypatch):
+    """A(disease D_A) -treat- X(chemical) in early papers; X -associate- C(gene) elsewhere; C never linked to A before cutoff."""
+    from mr import db
+    from mr.methods import REGISTRY
+
+    monkeypatch.setattr(pb, "GLOBAL_DB", tmp_path / "g.sqlite")
+    gz = tmp_path / "rel.gz"
+    with gzip.open(gz, "wt") as f:
+        for pmid in (10, 11, 12):
+            f.write(f"{pmid}\ttreat\tChemical|MESH:DX\tDisease|MESH:DA\n")
+        for pmid in (20, 21):
+            f.write(f"{pmid}\tassociate\tChemical|MESH:DX\tGene|777\n")
+        f.write("30\tassociate\tGene|777\tDisease|MESH:DA\n")  # the discovery, after cutoff
+        f.write("40\tassociate\tChemical|MESH:DZ\tGene|888\n")  # unrelated
+    g = pb.connect()
+    pb.load_relations(g, gz)
+    g.executemany("INSERT INTO pmid_dates VALUES (?,?,1)", [(10, "2019-01-01"), (11, "2019-02-01"), (12, "2019-03-01"), (20, "2019-06-01"), (21, "2019-07-01"), (30, "2021-01-01"), (40, "2019-01-01")])
+    g.commit()
+    con = db.connect(tmp_path / "m.sqlite")
+    db.init(con)
+    con.execute("UPDATE conditions SET mesh_id='DA' WHERE key='pasc'")
+    ranked = REGISTRY["abc_global"](con, set(), "2020-01-01", "mechanism", condition_key="pasc")
+    assert ranked and ranked[0][0] == "ncbi_gene:777"
+    assert all(r != "ncbi_gene:888" for r, _ in ranked)
+    late = REGISTRY["abc_global"](con, set(), "2022-01-01", "mechanism", condition_key="pasc")
+    assert all(r != "ncbi_gene:777" for r, _ in late), "after the discovery, 777 is known and no longer a candidate"

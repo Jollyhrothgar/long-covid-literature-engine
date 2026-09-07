@@ -14,9 +14,9 @@ def test_cutoff_date_month_arithmetic():
 
 
 def test_rank_and_summary():
-    ranked = [(5, 3.0), (7, 2.0), (9, 1.0)]
-    assert bt.rank_of(ranked, {9}) == 3
-    assert bt.rank_of(ranked, {42}) is None
+    ranked = [("m:5", 3.0), ("m:7", 2.0), ("m:9", 1.0)]
+    assert bt.rank_of(ranked, {"m:9"}) == 3
+    assert bt.rank_of(ranked, {"m:42"}) is None
     res = [{"tag": "t", "method": "m", "offset_months": 0, "scored": True, "n_targets_in_db": 1, "rank": 2},
            {"tag": "u", "method": "m", "offset_months": 0, "scored": True, "n_targets_in_db": 1, "rank": None},
            {"tag": "v", "method": "m", "offset_months": 0, "scored": False, "n_targets_in_db": 1, "rank": 1}]
@@ -57,7 +57,7 @@ def test_abc_recovers_planted_link(tmp_path):
     con.commit()
     ap = bt.a_papers(con, "pasc", "2021-01-01")
     assert len(ap) == 3
-    abc = REGISTRY["abc"](con, ap, "2021-01-01", "treatment")
-    assert abc and abc[0][0] == ec
-    pop = REGISTRY["popularity"](con, ap, "2021-01-01", "treatment")
-    assert pop[0][0] == ed
+    abc = REGISTRY["abc"](con, ap, "2021-01-01", "treatment", condition_key="pasc")
+    assert abc and abc[0][0] == "ncbi_mesh:C1"
+    pop = REGISTRY["popularity"](con, ap, "2021-01-01", "treatment", condition_key="pasc")
+    assert pop[0][0] == "ncbi_mesh:D1"

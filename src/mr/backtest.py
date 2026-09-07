@@ -24,13 +24,18 @@ def cutoff_date(disclosure: str, months: int) -> str:
     return date(y, m, min(d.day, 28)).isoformat()
 
 
-def resolve_targets(con, refs: list[str]) -> set[int]:
-    ids = set()
+def resolve_targets(con, refs: list[str]) -> set[str]:
+    """Targets are entity refs 'db:db_id'; all are valid targets whether or not the local db has seen them."""
+    return set(refs)
+
+
+def targets_seen(con, refs: set[str]) -> int:
+    n = 0
     for ref in refs:
         dbn, dbid = ref.split(":", 1)
-        for r in con.execute("SELECT id FROM entities WHERE db=? AND db_id=?", (dbn, dbid)):
-            ids.add(r[0])
-    return ids
+        if con.execute("SELECT 1 FROM entities WHERE db=? AND db_id=? LIMIT 1", (dbn, dbid)).fetchone():
+            n += 1
+    return n
 
 
 def a_papers(con, condition_key: str, cutoff: str) -> set[int]:
@@ -39,7 +44,7 @@ def a_papers(con, condition_key: str, cutoff: str) -> set[int]:
         (condition_key, cutoff))}
 
 
-def rank_of(ranked: list[tuple[int, float]], targets: set[int]) -> int | None:
+def rank_of(ranked: list[tuple[str, float]], targets: set[str]) -> int | None:
     for i, (e, _) in enumerate(ranked, 1):
         if e in targets:
             return i
@@ -57,12 +62,12 @@ def run(con, gold: list[dict], methods: list[str], offsets=DEFAULT_OFFSETS, only
             ap = a_papers(con, g["a"], cutoff)
             for m in methods:
                 t0 = time.time()
-                ranked = REGISTRY[m](con, ap, cutoff, g["kind"]) if ap else []
+                ranked = REGISTRY[m](con, ap, cutoff, g["kind"], condition_key=g["a"])
                 r = rank_of(ranked, targets)
                 results.append({
                     "tag": g["tag"], "kind": g["kind"], "scored": g.get("scored", True), "method": m,
                     "offset_months": off, "cutoff": cutoff, "n_a_papers": len(ap), "n_candidates": len(ranked),
-                    "n_targets_in_db": len(targets), "rank": r, "seconds": round(time.time() - t0, 1),
+                    "n_targets_in_db": targets_seen(con, targets), "rank": r, "seconds": round(time.time() - t0, 1),
                 })
     return {"run_date": db.now(), "methods": methods, "offsets": list(offsets), "results": results, "summary": summarize(results)}
 

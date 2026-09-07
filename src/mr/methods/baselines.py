@@ -2,7 +2,7 @@
 
 import random
 
-from mr.methods import register
+from mr.methods import refs_for, register
 
 MECHANISM_TYPES = ("disease", "gene", "chemical", "phenomenon", "anatomy", "go", "mesh", "other")
 TREATMENT_TYPES = ("chemical",)
@@ -41,14 +41,14 @@ def random_baseline(con, a_papers, cutoff, kind, seed: int = 0, **kw):
     cands = [e for e in pool if e not in known]
     rng = random.Random(seed)
     rng.shuffle(cands)
-    return [(e, 1.0) for e in cands]
+    return refs_for(con, [(e, 1.0) for e in cands])
 
 
 @register("popularity")
 def popularity(con, a_papers, cutoff, kind, **kw):
     pool = candidate_pool(con, cutoff, types_for(kind))
     known = linked_to_a(con, a_papers)
-    return sorted(((e, float(n)) for e, n in pool.items() if e not in known), key=lambda x: -x[1])
+    return refs_for(con, sorted(((e, float(n)) for e, n in pool.items() if e not in known), key=lambda x: -x[1]))
 
 
 @register("abc")
@@ -82,4 +82,4 @@ def abc(con, a_papers, cutoff, kind, max_intermediates: int = 300, min_ax: int =
             continue
         out.append((cid, n_x * math.log1p(n_p)))
     out.sort(key=lambda x: -x[1])
-    return out
+    return refs_for(con, out)
