@@ -212,6 +212,36 @@ def materialise_dates(con, progress=None) -> int:
     return n
 
 
+# --- dated relation table for fast time slicing ---------------------------
+
+def build_dated(con, progress=None) -> int:
+    """grel_dated(pmid, d, pred, s, o): d = days since epoch (julianday - 2440587.5), indexed on (s,d) and (o,d).
+    Also entity_year(entity, year, n): relation-mentions per entity per year, for instant popularity at a cutoff."""
+    con.execute("DROP TABLE IF EXISTS grel_dated")
+    con.execute("""CREATE TABLE grel_dated AS
+                   SELECT r.pmid, CAST(julianday(pd.pub_date) - 2440587.5 AS INTEGER) d, r.pred, r.s, r.o
+                   FROM grelations r JOIN pmid_dates pd ON pd.pmid = r.pmid""")
+    n = con.execute("SELECT count(*) FROM grel_dated").fetchone()[0]
+    if progress:
+        progress("rows", n)
+    con.execute("CREATE INDEX IF NOT EXISTS grd_s ON grel_dated(s, d)")
+    con.execute("CREATE INDEX IF NOT EXISTS grd_o ON grel_dated(o, d)")
+    if progress:
+        progress("indexed", n)
+    con.execute("DROP TABLE IF EXISTS entity_year")
+    con.execute("""CREATE TABLE entity_year AS
+                   SELECT e, CAST(strftime('%Y', d * 86400, 'unixepoch') AS INTEGER) year, count(*) n FROM (
+                     SELECT s e, d FROM grel_dated UNION ALL SELECT o e, d FROM grel_dated) GROUP BY e, year""")
+    con.execute("CREATE INDEX IF NOT EXISTS ey_year ON entity_year(year)")
+    con.execute("INSERT OR REPLACE INTO meta VALUES ('dated_built', ?)", (date.today().isoformat(),))
+    con.commit()
+    return n
+
+
+def days(cutoff: str) -> int:
+    return date.fromisoformat(cutoff).toordinal() - date(1970, 1, 1).toordinal()
+
+
 def stats(con) -> dict:
     one = lambda q: con.execute(q).fetchone()[0]  # noqa: E731
     return {

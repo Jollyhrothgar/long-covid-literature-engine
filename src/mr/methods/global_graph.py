@@ -30,12 +30,13 @@ def _neighbours(g, ids: list[int], cutoff: str) -> dict[int, int]:
     if not ids:
         return {}
     ph = ",".join("?" * len(ids))
+    dc = pb.days(cutoff)
     q = f"""SELECT e, count(DISTINCT pmid) FROM (
-              SELECT r.o e, r.pmid FROM grelations r JOIN pmid_dates d ON d.pmid=r.pmid WHERE r.s IN ({ph}) AND d.pub_date < ?
+              SELECT o e, pmid FROM grel_dated WHERE s IN ({ph}) AND d < ?
               UNION ALL
-              SELECT r.s e, r.pmid FROM grelations r JOIN pmid_dates d ON d.pmid=r.pmid WHERE r.o IN ({ph}) AND d.pub_date < ?)
+              SELECT s e, pmid FROM grel_dated WHERE o IN ({ph}) AND d < ?)
             GROUP BY e"""
-    return {r[0]: r[1] for r in g.execute(q, (*ids, cutoff, *ids, cutoff))}
+    return {r[0]: r[1] for r in g.execute(q, (*ids, dc, *ids, dc))}
 
 
 def _types(g, ids: list[int]) -> dict[int, tuple[str, str]]:
@@ -54,15 +55,14 @@ def abc_global(con, a_papers, cutoff, kind, condition_key=None, max_intermediate
     if not a_ids:
         return []
     known = _neighbours(g, a_ids, cutoff)
+    year = int(cutoff[:4])
     total_pmids = g.execute("SELECT count(*) FROM pmid_dates WHERE pub_date < ?", (cutoff,)).fetchone()[0] or 1
-    deg = {}
     xs = [(e, n) for e, n in known.items() if n >= min_ax]
     xs.sort(key=lambda x: -x[1])
     x_ids = []
     for e, n in xs:
         if total_pmids >= 10_000:  # generic filter is meaningless on tiny graphs
-            d = g.execute("SELECT (SELECT count(*) FROM grelations WHERE s=?) + (SELECT count(*) FROM grelations WHERE o=?)", (e, e)).fetchone()[0]
-            deg[e] = d
+            d = g.execute("SELECT coalesce(sum(n), 0) FROM entity_year WHERE e=? AND year < ?", (e, year)).fetchone()[0]
             if d / total_pmids > GENERIC_LIMIT:
                 continue
         x_ids.append(e)
@@ -71,12 +71,13 @@ def abc_global(con, a_papers, cutoff, kind, condition_key=None, max_intermediate
     if not x_ids:
         return []
     ph = ",".join("?" * len(x_ids))
+    dc = pb.days(cutoff)
     q = f"""SELECT c, count(DISTINCT x) n_x, count(DISTINCT pmid) n_p FROM (
-              SELECT r.s x, r.o c, r.pmid FROM grelations r JOIN pmid_dates d ON d.pmid=r.pmid WHERE r.s IN ({ph}) AND d.pub_date < ?
+              SELECT s x, o c, pmid FROM grel_dated WHERE s IN ({ph}) AND d < ?
               UNION ALL
-              SELECT r.o x, r.s c, r.pmid FROM grelations r JOIN pmid_dates d ON d.pmid=r.pmid WHERE r.o IN ({ph}) AND d.pub_date < ?)
+              SELECT o x, s c, pmid FROM grel_dated WHERE o IN ({ph}) AND d < ?)
             GROUP BY c"""
-    rows = g.execute(q, (*x_ids, cutoff, *x_ids, cutoff)).fetchall()
+    rows = g.execute(q, (*x_ids, dc, *x_ids, dc)).fetchall()
     types = _types(g, [r[0] for r in rows])
     want = KIND_TYPES.get(kind, KIND_TYPES["mechanism"])
     out = []
@@ -97,11 +98,8 @@ def popularity_global(con, a_papers, cutoff, kind, condition_key=None, **kw):
     a_ids = a_entities(g, con, condition_key)
     known = _neighbours(g, a_ids, cutoff) if a_ids else {}
     want = KIND_TYPES.get(kind, KIND_TYPES["mechanism"])
-    q = f"""SELECT e, count(*) n FROM (
-              SELECT r.s e FROM grelations r JOIN pmid_dates d ON d.pmid=r.pmid WHERE d.pub_date < ?
-              UNION ALL SELECT r.o e FROM grelations r JOIN pmid_dates d ON d.pmid=r.pmid WHERE d.pub_date < ?)
-            GROUP BY e HAVING n >= 3"""
-    rows = g.execute(q, (cutoff, cutoff)).fetchall()
+    # year granularity: counts strictly before the cutoff year (a few months coarser than the cutoff date)
+    rows = g.execute("SELECT e, sum(n) n FROM entity_year WHERE year < ? GROUP BY e HAVING n >= 3", (int(cutoff[:4]),)).fetchall()
     types = _types(g, [r[0] for r in rows])
     out = [(ref(*types[e]), float(n)) for e, n in rows if e in types and types[e][0] in want and e not in known]
     out.sort(key=lambda x: -x[1])

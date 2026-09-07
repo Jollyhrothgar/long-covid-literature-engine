@@ -54,6 +54,8 @@ def test_abc_global_recovers_planted_link(tmp_path, monkeypatch):
     pb.load_relations(g, gz)
     g.executemany("INSERT INTO pmid_dates VALUES (?,?,1)", [(10, "2019-01-01"), (11, "2019-02-01"), (12, "2019-03-01"), (20, "2019-06-01"), (21, "2019-07-01"), (30, "2021-01-01"), (40, "2019-01-01")])
     g.commit()
+    assert pb.build_dated(g) == 7
+    assert g.execute("SELECT count(*) FROM entity_year").fetchone()[0] > 0
     con = db.connect(tmp_path / "m.sqlite")
     db.init(con)
     con.execute("UPDATE conditions SET mesh_id='DA' WHERE key='pasc'")

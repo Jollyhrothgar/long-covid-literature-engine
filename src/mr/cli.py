@@ -86,7 +86,17 @@ def ingest_pubtator_bulk(skip_load: bool = False, samples: int = 3000):
     out.print(f"exact dates from corpus: {pb.import_exact_dates(g, db.connect())}")
     out.print(f"sampled dates: {pb.sample_dates(g, samples, progress=lambda i, n: out.print(f'  {i}/{n}', end='\r'))}")
     out.print(f"interpolated dates: {pb.materialise_dates(g, progress=lambda i, n: out.print(f'  {i:,}/{n:,}', end='\r'))}")
+    out.print(f"dated relation table: {pb.build_dated(g, progress=lambda k, n: out.print(f'  {k} {n:,}')):,} rows")
     out.print(json.dumps(pb.stats(g), indent=1))
+
+
+@ingest_app.command("pubtator-dated")
+def ingest_pubtator_dated():
+    """(Re)build the fast time-sliced relation table and per-entity yearly counts in data/global.sqlite."""
+    from mr.sources import pubtator_bulk as pb
+
+    g = pb.connect()
+    out.print(f"{pb.build_dated(g, progress=lambda k, n: out.print(f'  {k} {n:,}')):,} rows")
 
 
 @app.command()
