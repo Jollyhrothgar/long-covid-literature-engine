@@ -3,6 +3,9 @@
 tier 1: core post-viral / dysautonomia cluster, gets full text and annotations first.
 tier 2: sister post-infectious syndromes and autoimmune links, metadata always,
         full text and annotations on request.
+tier 3: context literatures that are not conditions of interest themselves but
+        are the bridging "B literature" for discovery and backtests (acute
+        COVID-19 for the 2021-2022 gold entries). Ingested only when asked.
 """
 
 from dataclasses import dataclass
@@ -65,15 +68,20 @@ CONDITIONS: list[Condition] = [
     Condition("gbs_postinfectious", "Post-infectious Guillain-Barre", 2,
               '("Guillain-Barré" OR "Guillain-Barre") AND (infection OR "post-infectious" OR Campylobacter OR virus)',
               "D020275", "@DISEASE_Guillain_Barre_Syndrome"),
+    Condition("covid19_acute", "COVID-19 (acute; context literature)", 3,
+              '(TITLE:"COVID-19" OR TITLE:"SARS-CoV-2" OR TITLE:coronavirus) AND (SRC:MED OR SRC:PPR) NOT ("long covid" OR "post-acute sequelae" OR "post-COVID-19 condition")',
+              "D000086382", "@DISEASE_COVID_19"),
+    Condition("multiple_sclerosis", "Multiple sclerosis (context for the EBV gold entry)", 3,
+              '(TITLE:"multiple sclerosis") AND (SRC:MED OR SRC:PPR)', "D009103", "@DISEASE_Multiple_Sclerosis"),
 ]
+
+DEFAULT_TIER = 2
 
 BY_KEY = {c.key: c for c in CONDITIONS}
 
 
 def select(keys: list[str] | None, tier: int | None) -> list[Condition]:
-    out = CONDITIONS
+    """Explicit keys win; otherwise conditions up to `tier` (default DEFAULT_TIER, which excludes context corpora)."""
     if keys:
-        out = [BY_KEY[k] for k in keys]
-    if tier is not None:
-        out = [c for c in out if c.tier <= tier]
-    return out
+        return [BY_KEY[k] for k in keys]
+    return [c for c in CONDITIONS if c.tier <= (tier if tier is not None else DEFAULT_TIER)]

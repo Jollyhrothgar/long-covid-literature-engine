@@ -155,6 +155,21 @@ def backtest(
     out.print(f"stored as backtest #{rid}; report {path}")
 
 
+@app.command("auto-gold")
+def auto_gold(condition: str = "pasc", kind: str = "treatment", min_papers: int = 5, first_after: str = "2021-01-01",
+              min_prior: int = 20, limit: int = 200, out_path: str = typer.Option(None, "--out")):
+    """Generate an emerging-link gold file: entities first co-mentioned with a condition after a date."""
+    from mr import autogold
+
+    con = db.connect()
+    entries = autogold.emerging_links(con, condition, kind, min_papers, first_after, min_prior)[:limit]
+    path = config.ROOT / (out_path or f"gold/auto_{condition}_{kind}.json")
+    autogold.write(entries, path)
+    out.print(f"{len(entries)} entries -> {path}")
+    for e in entries[:15]:
+        out.print(f"  {e['disclosure']}  {e['target_names'][0]:45s} A papers={e['n_a_papers_total']} prior outside={e['n_prior_outside_a']}")
+
+
 @app.command()
 def stats():
     """Corpus, entity and relation counts, per condition."""

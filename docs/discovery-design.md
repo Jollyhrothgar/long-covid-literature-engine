@@ -50,6 +50,25 @@ POTS" (77 papers, almost certainly an abbreviation collision). Relation
 extraction has real precision and recall problems. Treat these edges as
 candidates with a paper count, never as facts.
 
+### 2a-bis. PubMed-wide graph from PubTator3 bulk files (found 2026-09-07)
+
+The FTP dump (`ftp.ncbi.nlm.nih.gov/pub/lu/PubTator3/`, monthly, public
+domain) contains every extracted relation in PubMed with its PMID in a
+single 284 MB file (`relation2pubtator3.gz`), plus per-type entity mention
+files (`disease2pubtator3.gz` 2.0 GB, `chemical2pubtator3.gz` 1.7 GB,
+`gene2pubtator3.gz` 721 MB, `bioconcepts2pubtator3.gz` 5.7 GB for all).
+That gives the bridging "B literature" for every method without ingesting
+36 million papers. Time slicing needs a date per PMID; PMIDs are assigned
+roughly in order, so a lookup table built from a few thousand sampled PMIDs
+(dates from Europe PMC) interpolates to month precision, and exact dates
+are used for every paper in the local corpus. Phase 2 builds the evidence
+graph from this file first and treats the per-paper API annotations as the
+high-resolution layer (full text, sentence provenance) on top.
+
+Acute COVID-19 (446k records) and multiple sclerosis (70k) are registered
+as tier-3 context conditions and ingested as metadata only, because the
+2021-2022 gold entries and the EBV-MS entry need them as A or B literature.
+
 ### 2b. Open knowledge graphs to merge
 
 | Graph | Content | Access |
