@@ -232,7 +232,8 @@ def build_dated(con, progress=None) -> int:
     con.execute("""CREATE TABLE entity_year AS
                    SELECT e, CAST(strftime('%Y', d * 86400, 'unixepoch') AS INTEGER) year, count(*) n FROM (
                      SELECT s e, d FROM grel_dated UNION ALL SELECT o e, d FROM grel_dated) GROUP BY e, year""")
-    con.execute("CREATE INDEX IF NOT EXISTS ey_year ON entity_year(year)")
+    con.execute("CREATE INDEX IF NOT EXISTS ey_e ON entity_year(e, year)")
+    con.execute("CREATE INDEX IF NOT EXISTS pd_date ON pmid_dates(pub_date)")
     con.execute("INSERT OR REPLACE INTO meta VALUES ('dated_built', ?)", (date.today().isoformat(),))
     con.commit()
     return n
