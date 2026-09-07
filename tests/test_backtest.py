@@ -17,9 +17,10 @@ def test_rank_and_summary():
     ranked = [("m:5", 3.0), ("m:7", 2.0), ("m:9", 1.0)]
     assert bt.rank_of(ranked, {"m:9"}) == 3
     assert bt.rank_of(ranked, {"m:42"}) is None
-    res = [{"tag": "t", "method": "m", "offset_months": 0, "scored": True, "n_targets_in_db": 1, "rank": 2},
-           {"tag": "u", "method": "m", "offset_months": 0, "scored": True, "n_targets_in_db": 1, "rank": None},
-           {"tag": "v", "method": "m", "offset_months": 0, "scored": False, "n_targets_in_db": 1, "rank": 1}]
+    res = [{"tag": "t", "method": "m", "offset_months": 0, "scored": True, "status": "ranked", "rank": 2},
+           {"tag": "u", "method": "m", "offset_months": 0, "scored": True, "status": "absent", "rank": None},
+           {"tag": "v", "method": "m", "offset_months": 0, "scored": False, "status": "ranked", "rank": 1},
+           {"tag": "w", "method": "m", "offset_months": 0, "scored": True, "status": "known", "rank": None}]
     s = bt.summarize(res)["m@0m"]
     assert s["n"] == 2 and s["mrr"] == 0.25 and s["hits@10"] == 1
 

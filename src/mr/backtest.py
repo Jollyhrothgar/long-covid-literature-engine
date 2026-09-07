@@ -73,26 +73,54 @@ def rank_of(ranked: list[tuple[str, float]], targets: set[str]) -> int | None:
     return None
 
 
-def run(con, gold: list[dict], methods: list[str], offsets=DEFAULT_OFFSETS, only_tags: list[str] | None = None) -> dict:
+def graph_for(method: str):
+    from mr import graph as G
+    if method.endswith("_global"):
+        return G.GlobalGraph()
+    if method.endswith("_mesh"):
+        return G.MeshGraph()
+    return None
+
+
+def known_at(graph, con, condition_key: str, cutoff: str, targets: set[str]) -> bool:
+    """Is any target already linked to A in this graph before the cutoff?"""
+    if graph is None:
+        return False
+    fl = graph.first_link(con, condition_key, targets)
+    return bool(fl and fl < cutoff)
+
+
+def run(con, gold: list[dict], methods: list[str], offsets=DEFAULT_OFFSETS, only_tags: list[str] | None = None,
+        anchor: str = "first-link") -> dict:
+    """anchor='disclosure': cutoffs relative to the landmark paper's date.
+    anchor='first-link': cutoffs relative to the earliest doc linking A to the target in the method's own graph
+    (falls back to disclosure when the graph never links them). Landmark papers usually confirm ideas the
+    literature had already mentioned, so first-link is the fair anchor for 'how early could this be found'."""
     results = []
+    graphs = {m: graph_for(m) for m in methods}
     for g in gold:
         if only_tags and g["tag"] not in only_tags:
             continue
         targets = resolve_targets(con, g["targets"])
-        for off in offsets:
-            cutoff = cutoff_date(g["disclosure"], off)
-            ap = a_papers(con, g["a"], cutoff)
-            for m in methods:
+        for m in methods:
+            gr = graphs[m]
+            fl = gr.first_link(con, g["a"], targets) if gr else None
+            base = fl if (anchor == "first-link" and fl) else g["disclosure"]
+            for off in offsets:
+                cutoff = cutoff_date(base, off)
+                ap = a_papers(con, g["a"], cutoff) if gr is None else set()
                 t0 = time.time()
                 ranked = REGISTRY[m](con, ap, cutoff, g["kind"], condition_key=g["a"])
                 r = rank_of(ranked, targets)
+                known = known_at(gr, con, g["a"], cutoff, targets)
                 results.append({
                     "tag": g["tag"], "kind": g["kind"], "scored": g.get("scored", True), "method": m,
-                    "offset_months": off, "cutoff": cutoff, "n_a_papers": len(ap), "n_candidates": len(ranked),
-                    "n_targets_in_db": targets_seen(con, targets), "representable": representable(con, m, targets),
+                    "offset_months": off, "cutoff": cutoff, "anchor": base, "first_link": fl, "disclosure": g["disclosure"],
+                    "n_candidates": len(ranked), "representable": representable(con, m, targets),
+                    "status": "known" if known else ("ranked" if r else "absent"),
                     "rank": r, "seconds": round(time.time() - t0, 1),
                 })
-    return {"run_date": db.now(), "methods": methods, "offsets": list(offsets), "results": results,
+    return {"run_date": db.now(), "methods": methods, "offsets": list(offsets), "anchor": anchor, "results": results,
             "summary": summarize(results), "summary_representable": summarize(results, only_representable=True)}
 
 
@@ -101,7 +129,7 @@ def summarize(results: list[dict], only_representable: bool = False) -> dict:
     for m in sorted({r["method"] for r in results}):
         for off in sorted({r["offset_months"] for r in results}):
             rows = [r for r in results if r["method"] == m and r["offset_months"] == off and r["scored"]
-                    and (r.get("representable", True) or not only_representable)]
+                    and r.get("status") != "known" and (r.get("representable", True) or not only_representable)]
             if not rows:
                 continue
             rr = [1 / r["rank"] if r["rank"] else 0.0 for r in rows]
@@ -124,7 +152,8 @@ def lead_time(results: list[dict], k: int = 50) -> dict:
 
 
 def to_markdown(res: dict, k: int = 50) -> str:
-    lines = [f"# Backtest {res['run_date']}", "", f"methods: {', '.join(res['methods'])}; offsets (months before disclosure): {res['offsets']}", "",
+    lines = [f"# Backtest {res['run_date']}", "", f"methods: {', '.join(res['methods'])}; offsets in months before the anchor; anchor = {res.get('anchor', 'disclosure')}", "",
+             "Entries whose target was already linked to A before the cutoff are counted as 'known' and excluded from the summaries.", "",
              "## Summary (scored entries only)", "", "| method@offset | n | MRR | hits@10 | hits@50 | hits@200 | median rank |", "|---|---|---|---|---|---|---|"]
     for key, s in res["summary"].items():
         lines.append(f"| {key} | {s['n']} | {s['mrr']} | {s['hits@10']} | {s['hits@50']} | {s['hits@200']} | {s['median_rank']} |")
@@ -136,9 +165,9 @@ def to_markdown(res: dict, k: int = 50) -> str:
     for tag in dict.fromkeys(r["tag"] for r in res["results"]):
         cells = [str(lt.get(f"{tag}|{m}", "-")) for m in res["methods"]]
         lines.append(f"| {tag} | " + " | ".join(cells) + " |")
-    lines += ["", "## All ranks", "", "| tag | method | offset | cutoff | A papers | candidates | representable | rank | s |", "|---|---|---|---|---|---|---|---|---|"]
+    lines += ["", "## All ranks", "", "| tag | method | offset | cutoff | anchor | first link | disclosure | candidates | repr. | status | rank | s |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in res["results"]:
-        lines.append(f"| {r['tag']}{'' if r['scored'] else ' (unscored)'} | {r['method']} | {r['offset_months']} | {r['cutoff']} | {r['n_a_papers']} | {r['n_candidates']} | {'y' if r.get('representable') else 'n'} | {r['rank'] or '-'} | {r['seconds']} |")
+        lines.append(f"| {r['tag']}{'' if r['scored'] else ' (unscored)'} | {r['method']} | {r['offset_months']} | {r['cutoff']} | {r.get('anchor', '')} | {r.get('first_link') or '-'} | {r.get('disclosure', '')} | {r['n_candidates']} | {'y' if r.get('representable') else 'n'} | {r.get('status', '')} | {r['rank'] or '-'} | {r['seconds']} |")
     return "\n".join(lines) + "\n"
 
 

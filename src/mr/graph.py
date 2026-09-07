@@ -72,6 +72,13 @@ class Graph:
                 out.setdefault(c, {})[x] = out.get(c, {}).get(x, 0) + n
         return out
 
+    def resolve_refs(self, refs: set[str]) -> list[int]:
+        raise NotImplementedError
+
+    def first_link(self, main_con, condition_key: str, refs: set[str]) -> str | None:
+        """ISO date of the earliest doc linking condition A to any of the target refs, or None."""
+        raise NotImplementedError
+
     def popularity(self, year: int, min_n: int = 3) -> list[tuple[int, int]]:
         return self.con.execute("SELECT e, sum(n) n FROM entity_year WHERE year < ? GROUP BY e HAVING n >= ?", (year, min_n)).fetchall()
 
@@ -105,6 +112,24 @@ class GlobalGraph(Graph):
 
     def total_docs(self, cutoff):
         return self.con.execute("SELECT count(*) FROM pmid_dates WHERE pub_date < ?", (cutoff,)).fetchone()[0] or 1
+
+    def resolve_refs(self, refs):
+        ids = []
+        for ref in refs:
+            dbn, dbid = ref.split(":", 1)
+            ids += [r[0] for r in self.con.execute("SELECT id FROM gentities WHERE db_id=?", (dbid,))]
+        return ids
+
+    def first_link(self, main_con, condition_key, refs):
+        a = self.a_ids(main_con, condition_key)
+        t = self.resolve_refs(refs)
+        if not a or not t:
+            return None
+        pa, pt = ",".join("?" * len(a)), ",".join("?" * len(t))
+        r = self.con.execute(f"""SELECT min(d) FROM (
+              SELECT d FROM grel_dated WHERE s IN ({pa}) AND o IN ({pt})
+              UNION ALL SELECT d FROM grel_dated WHERE o IN ({pa}) AND s IN ({pt}))""", (*a, *t, *a, *t)).fetchone()
+        return date.fromordinal(date(1970, 1, 1).toordinal() + r[0]).isoformat() if r and r[0] is not None else None
 
 
 class MeshGraph(Graph):
@@ -146,6 +171,22 @@ class MeshGraph(Graph):
 
     def ref_of(self, t: tuple[str, str]) -> str:
         return t[1]
+
+    def resolve_refs(self, refs):
+        ids = []
+        for ref in refs:
+            dbn, dbid = ref.split(":", 1)
+            ids += [r[0] for r in self.con.execute("SELECT id FROM entities WHERE db=? AND db_id=?", (dbn, dbid))]
+        return ids
+
+    def first_link(self, main_con, condition_key, refs):
+        t = self.resolve_refs(refs)
+        if not t:
+            return None
+        pt = ",".join("?" * len(t))
+        r = self.con.execute(f"""SELECT min(c.d) FROM cooc c JOIN paper_cond pc ON pc.paper_id = c.pmid AND pc.condition_key = ?
+                                 WHERE c.s IN ({pt}) OR c.o IN ({pt})""", (condition_key, *t, *t)).fetchone()
+        return date.fromordinal(date(1970, 1, 1).toordinal() + r[0]).isoformat() if r and r[0] is not None else None
 
 
 def build_mesh_graph(main_con: sqlite3.Connection, progress=None) -> int:

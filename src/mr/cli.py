@@ -169,8 +169,9 @@ def annotate_epmc(condition: list[str] = CondOpt, tier: int = TierOpt, limit: in
 
 @app.command()
 def backtest(
-    method: list[str] = typer.Option(["random", "popularity", "abc"], "--method", "-m"),
-    offsets: str = typer.Option("0,6,12,24,36", help="months before disclosure"),
+    method: list[str] = typer.Option(["popularity_mesh", "abc_mesh", "dwpc_mesh"], "--method", "-m"),
+    offsets: str = typer.Option("0,6,12,24,36", help="months before the anchor"),
+    anchor: str = typer.Option("first-link", help="first-link | disclosure"),
     tag: list[str] = typer.Option(None, "--tag", help="only these gold tags"),
     gold: str = typer.Option("gold/pasc_discoveries.json"),
     report: str = typer.Option(None, help="write Markdown report here (default reports/backtest_<date>.md)"),
@@ -180,7 +181,7 @@ def backtest(
     from mr import backtest as bt
 
     con = db.connect()
-    res = bt.run(con, bt.load_gold(config.ROOT / gold), method, tuple(int(x) for x in offsets.split(",")), tag)
+    res = bt.run(con, bt.load_gold(config.ROOT / gold), method, tuple(int(x) for x in offsets.split(",")), tag, anchor=anchor)
     md = bt.to_markdown(res)
     path = config.ROOT / (report or f"reports/backtest_{res['run_date'][:10]}.md")
     path.parent.mkdir(exist_ok=True)

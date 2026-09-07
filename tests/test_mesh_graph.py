@@ -36,3 +36,14 @@ def test_mesh_graph_abc_recovers_planted_link(tmp_path, monkeypatch):
     assert all(r != "ncbi_mesh:DC" for r, _ in late)
     pop = REGISTRY["popularity_mesh"](con, set(), "2020-01-01", "mechanism", condition_key="pasc")
     assert isinstance(pop, list)
+    g = G.MeshGraph()
+    assert g.first_link(con, "pasc", {"ncbi_mesh:DC"}) == "2021-01-01"
+    assert g.first_link(con, "pasc", {"ncbi_mesh:DZ"}) is None
+    from mr import backtest as bt
+    gold = [{"tag": "planted", "a": "pasc", "kind": "mechanism", "disclosure": "2021-06-01", "targets": ["ncbi_mesh:DC"], "target_names": ["target"]}]
+    res = bt.run(con, gold, ["abc_mesh"], offsets=(0, 6), anchor="first-link")
+    by_off = {r["offset_months"]: r for r in res["results"]}
+    assert by_off[0]["cutoff"] == "2021-01-01" and by_off[0]["status"] == "ranked" and by_off[0]["rank"] == 1
+    assert by_off[6]["cutoff"] == "2020-07-01" and by_off[6]["rank"] == 1
+    res2 = bt.run(con, gold, ["abc_mesh"], offsets=(0,), anchor="disclosure")
+    assert res2["results"][0]["status"] == "known"
