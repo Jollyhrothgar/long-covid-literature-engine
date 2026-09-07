@@ -77,6 +77,8 @@ class Graph:
         return {r[0]: r[1] for r in self.con.execute(q, (*ids, floor, dc, *ids, floor, dc))}
 
     _xcache: dict[tuple, list[tuple[int, int]]] = {}
+    _xcache_size = 0
+    XCACHE_MAX_TUPLES = 1_500_000  # ~100 MB; hub intermediates can hold 30k candidates each
 
     def x_links(self, x: int, cutoff: str) -> list[tuple[int, int]]:
         """[(c, n_docs)] for one intermediate before cutoff; cached per process so methods sharing a cutoff reuse it."""
@@ -91,9 +93,11 @@ class Graph:
         for c, n in self.con.execute(f"SELECT s, count(DISTINCT pmid) FROM {self.table} WHERE o=? AND d<? GROUP BY s", (x, dc)):
             acc[c] = acc.get(c, 0) + n
         rows = list(acc.items())
-        if len(Graph._xcache) > 4000:
+        if Graph._xcache_size + len(rows) > Graph.XCACHE_MAX_TUPLES:
             Graph._xcache.clear()
+            Graph._xcache_size = 0
         Graph._xcache[key] = rows
+        Graph._xcache_size += len(rows)
         return rows
 
     def paths(self, x_ids: list[int], cutoff: str, xw: dict[int, float] | None = None) -> dict[int, tuple[int, int, float]]:
