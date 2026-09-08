@@ -236,6 +236,22 @@ def discover(condition: str = "pasc", kind: str = "treatment", method: str = "ab
 
 
 @app.command()
+def novelty(run_id: int = typer.Option(..., "--run"), no_trials: bool = False):
+    """Novelty-check a discovery run: corpus mentions (abstract, full text, MeSH) and ClinicalTrials.gov."""
+    from mr import novelty as N
+
+    con = db.connect()
+    counts = N.run(con, run_id, check_trials=not no_trials, progress=lambda i, n: out.print(f"  {i}/{n}", end="\r"))
+    md = N.to_markdown(con, run_id)
+    r = con.execute("SELECT condition_key, kind, method, cutoff FROM discover_runs WHERE id=?", (run_id,)).fetchone()
+    path = config.ROOT / "reports" / f"novelty_{r[0]}_{r[1]}_{r[2]}_{r[3]}.md"
+    path.write_text(md)
+    out.print(f"\n{counts}; report {path}")
+    for row in con.execute("SELECT rank, name, status, notes FROM hypotheses WHERE run_id=? AND status IN ('novel','proposed') ORDER BY rank LIMIT 20", (run_id,)):
+        out.print(f"  {row[0]:3d}  {row[1][:45]:45s} {row[2]:10s} {json.loads(row[3])['mentions']}")
+
+
+@app.command()
 def stats():
     """Corpus, entity and relation counts, per condition."""
     con = db.connect()
