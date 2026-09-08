@@ -264,6 +264,54 @@ def novelty(run_id: int = typer.Option(..., "--run"), no_trials: bool = False):
 
 
 @app.command()
+def show(hyp: int = typer.Option(..., "--hyp"), as_json: bool = typer.Option(False, "--json")):
+    """Print the evidence dossier for a hypothesis (what the /hypothesize and /critique skills read)."""
+    from mr import review as R
+
+    con = db.connect()
+    d = R.dossier(con, hyp)
+    out.print(json.dumps(d, indent=1) if as_json else R.to_markdown(d), markup=False, highlight=False)
+
+
+@app.command()
+def review(hyp: int = typer.Option(..., "--hyp"), role: str = typer.Option(..., help="generator | critic | human"),
+           verdict: str = typer.Option(..., help="plausible | weak | reject | promote | needs_evidence"),
+           confidence: float = typer.Option(None), text: str = typer.Option("", help="review text; or - to read stdin")):
+    """Store a review verdict for a hypothesis; reject/promote also update its status."""
+    import sys
+
+    from mr import review as R
+
+    if text == "-":
+        text = sys.stdin.read()
+    con = db.connect()
+    rid = R.add_review(con, hyp, role, verdict, confidence, text)
+    out.print(f"review #{rid} stored for hypothesis #{hyp} ({role}: {verdict})")
+
+
+@app.command("queue")
+def queue(run_id: int = typer.Option(None, "--run"), status: str = typer.Option("proposed,novel"), unreviewed: bool = True, limit: int = 30):
+    """List hypotheses awaiting review."""
+    con = db.connect()
+    con.executescript(__import__("mr.review", fromlist=["SCHEMA"]).SCHEMA)
+    sts = [x.strip() for x in status.split(",")]
+    q = f"""SELECT h.id, h.run_id, h.rank, h.name, h.status, (SELECT count(*) FROM hypothesis_reviews r WHERE r.hypothesis_id = h.id) n_rev
+            FROM hypotheses h WHERE h.status IN ({','.join('?' * len(sts))})"""
+    args: list = sts
+    if run_id:
+        q += " AND h.run_id=?"
+        args.append(run_id)
+    if unreviewed:
+        q += " AND NOT EXISTS (SELECT 1 FROM hypothesis_reviews r WHERE r.hypothesis_id = h.id)"
+    q += " ORDER BY h.run_id, h.rank LIMIT ?"
+    args.append(limit)
+    t = Table("id", "run", "rank", "candidate", "status", "reviews")
+    for r in con.execute(q, args):
+        t.add_row(*[str(x) for x in r])
+    out.print(t)
+
+
+@app.command()
 def stats():
     """Corpus, entity and relation counts, per condition."""
     con = db.connect()

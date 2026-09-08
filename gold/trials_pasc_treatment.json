@@ -1,0 +1,2458 @@
+{
+ "_doc": "auto-generated emerging-link gold; see mr/autogold.py",
+ "entries": [
+  {
+   "tag": "trial_pasc_D000090983",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000090983"
+   ],
+   "target_names": [
+    "2019-nCoV Vaccine mRNA-1273"
+   ],
+   "disclosure": "2021-05-28",
+   "trials": [
+    {
+     "nct": "NCT06130345",
+     "start": "2023-04-14",
+     "name": "SPIKEVAX",
+     "phases": []
+    },
+    {
+     "nct": "NCT06113692",
+     "start": "2023-03-31",
+     "name": "mRNA-1273",
+     "phases": []
+    },
+    {
+     "nct": "NCT04889209",
+     "start": "2021-05-28",
+     "name": "mRNA-1273",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT04889209",
+     "start": "2021-05-28",
+     "name": "mRNA-1273.211",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06333704",
+     "start": "2023-03-10",
+     "name": "SPIKEVAX Bivalent BA.1",
+     "phases": []
+    },
+    {
+     "nct": "NCT06333704",
+     "start": "2023-03-10",
+     "name": "SPIKEVAX Bivalent BA.4/5",
+     "phases": []
+    },
+    {
+     "nct": "NCT06333704",
+     "start": "2023-03-10",
+     "name": "SPIKEVAX XBB.1.5",
+     "phases": []
+    },
+    {
+     "nct": "NCT06333704",
+     "start": "2023-03-10",
+     "name": "SPIKEVAX JN.1",
+     "phases": []
+    },
+    {
+     "nct": "NCT06441955",
+     "start": "2024-03-01",
+     "name": "Moderna COVID-19 Vaccine",
+     "phases": [
+      "PHASE4"
+     ]
+    }
+   ],
+   "n_trials": 9
+  },
+  {
+   "tag": "trial_pasc_D000090982",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000090982"
+   ],
+   "target_names": [
+    "BNT162 Vaccine"
+   ],
+   "disclosure": "2021-05-28",
+   "trials": [
+    {
+     "nct": "NCT05032976",
+     "start": "2022-03-18",
+     "name": "Tozinameran 12 Years of age and older",
+     "phases": []
+    },
+    {
+     "nct": "NCT05032976",
+     "start": "2022-03-18",
+     "name": "Tozinameran 5 to 11 Years of age",
+     "phases": []
+    },
+    {
+     "nct": "NCT05032976",
+     "start": "2022-03-18",
+     "name": "Tozinameran 6 months to 4 years of age",
+     "phases": []
+    },
+    {
+     "nct": "NCT04889209",
+     "start": "2021-05-28",
+     "name": "BNT162b2",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05343871",
+     "start": "2022-07-05",
+     "name": "BNT162b2",
+     "phases": [
+      "PHASE4"
+     ]
+    },
+    {
+     "nct": "NCT06130410",
+     "start": "2024-03-06",
+     "name": "COMIRNATY intramuscular injection",
+     "phases": []
+    },
+    {
+     "nct": "NCT06743334",
+     "start": "2025-04-23",
+     "name": "Tozinameran (BNT162b2)",
+     "phases": []
+    },
+    {
+     "nct": "NCT06743334",
+     "start": "2025-04-23",
+     "name": "Tozinameran (BNT162b2) / Riltozinameran (BNT162b2 OMI BA.1)",
+     "phases": []
+    },
+    {
+     "nct": "NCT06743334",
+     "start": "2025-04-23",
+     "name": "Tozinameran (BNT162b2) / Famtozinameran (BNT162b2 OMI BA.4-5)",
+     "phases": []
+    }
+   ],
+   "n_trials": 9
+  },
+  {
+   "tag": "trial_pasc_D019438",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D019438"
+   ],
+   "target_names": [
+    "Ritonavir"
+   ],
+   "disclosure": "2022-10-19",
+   "trials": [
+    {
+     "nct": "NCT05852873",
+     "start": "2023-05-12",
+     "name": "Nirmatrelvir/ritonavir",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT05965726",
+     "start": "2023-07-26",
+     "name": "Ritonavir",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06792214",
+     "start": "2025-01-03",
+     "name": "Nirmatrelvir/ritonavir",
+     "phases": [
+      "PHASE4"
+     ]
+    },
+    {
+     "nct": "NCT05823896",
+     "start": "2023-05-01",
+     "name": "Nirmatrelvir/ritonavir",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05823896",
+     "start": "2023-05-01",
+     "name": "Placebo/ritonavir",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05567952",
+     "start": "2022-10-19",
+     "name": "ritonavir",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05668091",
+     "start": "2023-04-14",
+     "name": "Ritonavir",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05576662",
+     "start": "2022-11-08",
+     "name": "Ritonavir",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT07089680",
+     "start": "2025-09-23",
+     "name": "Nirmatrelvir/Ritonavir",
+     "phases": []
+    }
+   ],
+   "n_trials": 9
+  },
+  {
+   "tag": "trial_pasc_D000086663",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000086663"
+   ],
+   "target_names": [
+    "COVID-19 Vaccines"
+   ],
+   "disclosure": "2021-03-08",
+   "trials": [
+    {
+     "nct": "NCT04977024",
+     "start": "2021-09-27",
+     "name": "COVID-19 Vaccine",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT04922944",
+     "start": "2021-03-08",
+     "name": "COVID-19 vaccine",
+     "phases": []
+    },
+    {
+     "nct": "NCT05633927",
+     "start": "2021-04-01",
+     "name": "SARS-CoV-2 Vaccine",
+     "phases": []
+    },
+    {
+     "nct": "NCT05164731",
+     "start": "2021-12-16",
+     "name": "SARS-CoV-2 Vaccine, Inactivated (Vero Cell)",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT05238649",
+     "start": "2021-11-10",
+     "name": "SARS-Cov-2 Vaccine Inactivated",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05216484",
+     "start": "2022-02-18",
+     "name": "SARS-CoV-2 Vaccine, Inactivated (Vero Cell)",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT05587868",
+     "start": "2022-03-11",
+     "name": "COVID-19 Vaccine",
+     "phases": []
+    }
+   ],
+   "n_trials": 7
+  },
+  {
+   "tag": "trial_pasc_D000077550",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000077550"
+   ],
+   "target_names": [
+    "Ivabradine"
+   ],
+   "disclosure": "2023-06-14",
+   "trials": [
+    {
+     "nct": "NCT06305806",
+     "start": "2024-03-11",
+     "name": "Ivabradine",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305806",
+     "start": "2024-03-11",
+     "name": "Ivabradine Placebo",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305780",
+     "start": "2024-03-11",
+     "name": "Ivabradine + Coordinated Care",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305780",
+     "start": "2024-03-11",
+     "name": "Ivabradine Placebo + Coordinated Care",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305780",
+     "start": "2024-03-11",
+     "name": "Ivabradine + Usual Care",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305780",
+     "start": "2024-03-11",
+     "name": "Ivabradine Placebo + Usual Care",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05481177",
+     "start": "2023-06-14",
+     "name": "Ivabradine",
+     "phases": [
+      "PHASE4"
+     ]
+    }
+   ],
+   "n_trials": 7
+  },
+  {
+   "tag": "trial_pasc_D016756",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D016756"
+   ],
+   "target_names": [
+    "Immunoglobulins, Intravenous"
+   ],
+   "disclosure": "2024-03-11",
+   "trials": [
+    {
+     "nct": "NCT06305793",
+     "start": "2024-05-08",
+     "name": "IVIG (intravenous immunoglobulin)",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305793",
+     "start": "2024-05-08",
+     "name": "IVIG Placebo",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305780",
+     "start": "2024-03-11",
+     "name": "IVIG + Coordinated Care",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305780",
+     "start": "2024-03-11",
+     "name": "IVIG Placebo + Coordinated Care",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305780",
+     "start": "2024-03-11",
+     "name": "IVIG + Usual Care",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06305780",
+     "start": "2024-03-11",
+     "name": "IVIG Placebo + Usual Care",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 6
+  },
+  {
+   "tag": "trial_pasc_D000305",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000305"
+   ],
+   "target_names": [
+    "Adrenal Cortex Hormones"
+   ],
+   "disclosure": "2021-01-10",
+   "trials": [
+    {
+     "nct": "NCT04374474",
+     "start": "2021-01-10",
+     "name": "corticosteroid nasal irrigation",
+     "phases": [
+      "PHASE4"
+     ]
+    },
+    {
+     "nct": "NCT05648734",
+     "start": "2022-03-10",
+     "name": "Corticosteroids alone",
+     "phases": []
+    },
+    {
+     "nct": "NCT05648734",
+     "start": "2022-03-10",
+     "name": "Corticosteroids + Colchicine",
+     "phases": []
+    },
+    {
+     "nct": "NCT05648734",
+     "start": "2022-03-10",
+     "name": "Corticosteroids + Pirfenidone",
+     "phases": []
+    },
+    {
+     "nct": "NCT05648734",
+     "start": "2022-03-10",
+     "name": "Corticosteroids + Colchicine + Pirfenidone for \u2265 14 days",
+     "phases": []
+    }
+   ],
+   "n_trials": 5
+  },
+  {
+   "tag": "trial_pasc_D000077408",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000077408"
+   ],
+   "target_names": [
+    "Modafinil"
+   ],
+   "disclosure": "2024-07-31",
+   "trials": [
+    {
+     "nct": "NCT06404099",
+     "start": "2024-08-12",
+     "name": "Modafinil",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06404099",
+     "start": "2024-08-12",
+     "name": "Modafinil Placebo",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06404086",
+     "start": "2024-07-31",
+     "name": "Modafinil",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06404086",
+     "start": "2024-07-31",
+     "name": "Modafinil Placebo",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 4
+  },
+  {
+   "tag": "trial_pasc_D009271",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D009271"
+   ],
+   "target_names": [
+    "Naltrexone"
+   ],
+   "disclosure": "2021-01-28",
+   "trials": [
+    {
+     "nct": "NCT04604704",
+     "start": "2021-01-28",
+     "name": "Naltrexone",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06366724",
+     "start": "2024-09-10",
+     "name": "Low-Dose Naltrexone",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05430152",
+     "start": "2024-01-15",
+     "name": "Low-Dose Naltrexone",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D001688",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D001688"
+   ],
+   "target_names": [
+    "Biological Products"
+   ],
+   "disclosure": "2021-03-26",
+   "trials": [
+    {
+     "nct": "NCT04952766",
+     "start": "2021-03-26",
+     "name": "Biological samples",
+     "phases": [
+      "PHASE4"
+     ]
+    },
+    {
+     "nct": "NCT06057064",
+     "start": "2023-09-29",
+     "name": "Biological: AZD3152",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06057064",
+     "start": "2023-09-29",
+     "name": "Biological: Placebo",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D020123",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D020123"
+   ],
+   "target_names": [
+    "Sirolimus"
+   ],
+   "disclosure": "2021-07-09",
+   "trials": [
+    {
+     "nct": "NCT06257420",
+     "start": "2023-12-11",
+     "name": "Rapamycin",
+     "phases": []
+    },
+    {
+     "nct": "NCT04948203",
+     "start": "2021-07-09",
+     "name": "Sirolimus",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT06960928",
+     "start": "2025-04-18",
+     "name": "Low-dose sirolimus",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D015738",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D015738"
+   ],
+   "target_names": [
+    "Famotidine"
+   ],
+   "disclosure": "2021-12-29",
+   "trials": [
+    {
+     "nct": "NCT05077969",
+     "start": "2021-12-29",
+     "name": "Famotidine",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05946551",
+     "start": "2024-03-08",
+     "name": "Famotidine",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT05946551",
+     "start": "2024-03-08",
+     "name": "Famotidine Placebo",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D000069059",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000069059"
+   ],
+   "target_names": [
+    "Atorvastatin"
+   ],
+   "disclosure": "2022-03-10",
+   "trials": [
+    {
+     "nct": "NCT04904536",
+     "start": "2022-03-10",
+     "name": "Atorvastatin",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT06974084",
+     "start": "2026-07-15",
+     "name": "Atorvastatin, 10mg, 20mg, 40mg",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT06974084",
+     "start": "2026-07-15",
+     "name": "Placebo, Atorvastatin",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D000547",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000547"
+   ],
+   "target_names": [
+    "Amantadine"
+   ],
+   "disclosure": "2022-12-26",
+   "trials": [
+    {
+     "nct": "NCT06234462",
+     "start": "2025-06-01",
+     "name": "Amantadine",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05667077",
+     "start": "2022-12-26",
+     "name": "Amantadine",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06055244",
+     "start": "2023-12-07",
+     "name": "Amantadine",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D016666",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D016666"
+   ],
+   "target_names": [
+    "Fluvoxamine"
+   ],
+   "disclosure": "2023-05-15",
+   "trials": [
+    {
+     "nct": "NCT06128967",
+     "start": "2023-10-18",
+     "name": "Fluvoxamine Maleate 100 MG",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT07359482",
+     "start": "2026-06-04",
+     "name": "Fluvoxamine",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT05874037",
+     "start": "2023-05-15",
+     "name": "Fluvoxamine",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D000077483",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000077483"
+   ],
+   "target_names": [
+    "Valacyclovir"
+   ],
+   "disclosure": "2023-10-15",
+   "trials": [
+    {
+     "nct": "NCT07597902",
+     "start": "2026-06-01",
+     "name": "Valacyclovir",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06316843",
+     "start": "2023-10-15",
+     "name": "Valacyclovir celecoxib dose 1",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06316843",
+     "start": "2023-10-15",
+     "name": "Valacyclovir celecoxib dose 2",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D008687",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D008687"
+   ],
+   "target_names": [
+    "Metformin"
+   ],
+   "disclosure": "2023-10-18",
+   "trials": [
+    {
+     "nct": "NCT07280572",
+     "start": "2025-02-17",
+     "name": "Metformin",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT06128967",
+     "start": "2023-10-18",
+     "name": "Metformin Extended Release Oral Tablet",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT06147050",
+     "start": "2024-04-01",
+     "name": "Metformin",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D000077592",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000077592"
+   ],
+   "target_names": [
+    "Maraviroc"
+   ],
+   "disclosure": "2024-10-01",
+   "trials": [
+    {
+     "nct": "NCT06974084",
+     "start": "2026-07-15",
+     "name": "Maraviroc (MVC)",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT06974084",
+     "start": "2026-07-15",
+     "name": "Placebo, Maraviroc",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT06511063",
+     "start": "2024-10-01",
+     "name": "Selzentry",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D013654",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D013654"
+   ],
+   "target_names": [
+    "Taurine"
+   ],
+   "disclosure": "2025-11-18",
+   "trials": [
+    {
+     "nct": "NCT07312409",
+     "start": "2026-06-01",
+     "name": "Taurine supplementation",
+     "phases": []
+    },
+    {
+     "nct": "NCT06721949",
+     "start": "2025-11-18",
+     "name": "Taurine",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT07682402",
+     "start": "2026-09-30",
+     "name": "Taurine",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 3
+  },
+  {
+   "tag": "trial_pasc_D010889",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D010889"
+   ],
+   "target_names": [
+    "Piracetam"
+   ],
+   "disclosure": "2021-02-01",
+   "trials": [
+    {
+     "nct": "NCT07722000",
+     "start": "2021-02-01",
+     "name": "Piracetam",
+     "phases": [
+      "NA"
+     ]
+    },
+    {
+     "nct": "NCT07722000",
+     "start": "2021-02-01",
+     "name": "Ginkgo biloba and Piracetam",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D000090984",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000090984"
+   ],
+   "target_names": [
+    "Ad26COVS1"
+   ],
+   "disclosure": "2021-05-28",
+   "trials": [
+    {
+     "nct": "NCT05052307",
+     "start": "2021-11-03",
+     "name": "Ad26.COV2.S COVID-19 Vaccine",
+     "phases": []
+    },
+    {
+     "nct": "NCT04889209",
+     "start": "2021-05-28",
+     "name": "Ad26.COV2.S",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D000090985",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000090985"
+   ],
+   "target_names": [
+    "ChAdOx1 nCoV-19"
+   ],
+   "disclosure": "2021-11-03",
+   "trials": [
+    {
+     "nct": "NCT05052307",
+     "start": "2021-11-03",
+     "name": "ChAdOx1 nCoV-19 Covid-19 Vaccine",
+     "phases": []
+    },
+    {
+     "nct": "NCT05343871",
+     "start": "2022-07-05",
+     "name": "AZD1222",
+     "phases": [
+      "PHASE4"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D000068579",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000068579"
+   ],
+   "target_names": [
+    "Celecoxib"
+   ],
+   "disclosure": "2021-12-29",
+   "trials": [
+    {
+     "nct": "NCT07597902",
+     "start": "2026-06-01",
+     "name": "Celecoxib",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05077969",
+     "start": "2021-12-29",
+     "name": "Celecoxib",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D011239",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D011239"
+   ],
+   "target_names": [
+    "Prednisolone"
+   ],
+   "disclosure": "2022-11-11",
+   "trials": [
+    {
+     "nct": "NCT05638633",
+     "start": "2022-11-11",
+     "name": "Prednisolone 20 mg/ 5 mg",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT05619653",
+     "start": "2022-12-12",
+     "name": "Prednisolone",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D008094",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D008094"
+   ],
+   "target_names": [
+    "Lithium"
+   ],
+   "disclosure": "2022-11-28",
+   "trials": [
+    {
+     "nct": "NCT06108297",
+     "start": "2023-10-12",
+     "name": "Lithium",
+     "phases": [
+      "PHASE1"
+     ]
+    },
+    {
+     "nct": "NCT05618587",
+     "start": "2022-11-28",
+     "name": "Lithium",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D000077330",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000077330"
+   ],
+   "target_names": [
+    "Saline Solution"
+   ],
+   "disclosure": "2023-07-10",
+   "trials": [
+    {
+     "nct": "NCT06204432",
+     "start": "2023-12-01",
+     "name": "Normal Saline",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05350774",
+     "start": "2023-07-10",
+     "name": "IV normal saline",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D007136",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D007136"
+   ],
+   "target_names": [
+    "Immunoglobulins"
+   ],
+   "disclosure": "2023-07-10",
+   "trials": [
+    {
+     "nct": "NCT06159283",
+     "start": "2024-03-18",
+     "name": "Immunoglobulins",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT05350774",
+     "start": "2023-07-10",
+     "name": "IV immunoglobulin",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D017332",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D017332"
+   ],
+   "target_names": [
+    "Cetirizine"
+   ],
+   "disclosure": "2024-03-08",
+   "trials": [
+    {
+     "nct": "NCT05946551",
+     "start": "2024-03-08",
+     "name": "Cetirizine",
+     "phases": [
+      "PHASE3"
+     ]
+    },
+    {
+     "nct": "NCT05946551",
+     "start": "2024-03-08",
+     "name": "Cetirizine Placebo",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D008550",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D008550"
+   ],
+   "target_names": [
+    "Melatonin"
+   ],
+   "disclosure": "2024-07-31",
+   "trials": [
+    {
+     "nct": "NCT06404086",
+     "start": "2024-07-31",
+     "name": "Melatonin",
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    {
+     "nct": "NCT06404112",
+     "start": "2024-07-31",
+     "name": "Melatonin",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 2
+  },
+  {
+   "tag": "trial_pasc_D009243",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D009243"
+   ],
+   "target_names": [
+    "NAD"
+   ],
+   "disclosure": "2021-01-28",
+   "trials": [
+    {
+     "nct": "NCT04604704",
+     "start": "2021-01-28",
+     "name": "NAD+",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D011206",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D011206"
+   ],
+   "target_names": [
+    "Povidone-Iodine"
+   ],
+   "disclosure": "2021-04-01",
+   "trials": [
+    {
+     "nct": "NCT04517188",
+     "start": "2021-04-01",
+     "name": "Povidone-Iodine Solution 1.25% w/w [0.125% available iodine] USP",
+     "phases": [
+      "PHASE4"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D012964",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D012964"
+   ],
+   "target_names": [
+    "Sodium"
+   ],
+   "disclosure": "2021-04-27",
+   "trials": [
+    {
+     "nct": "NCT04871815",
+     "start": "2021-04-27",
+     "name": "sodium pyruvate nasal spray",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D014612",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D014612"
+   ],
+   "target_names": [
+    "Vaccines"
+   ],
+   "disclosure": "2021-05-04",
+   "trials": [
+    {
+     "nct": "NCT04894682",
+     "start": "2021-05-04",
+     "name": "Vaccine inoculation against SARS-CoV-2",
+     "phases": []
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D012965",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D012965"
+   ],
+   "target_names": [
+    "Sodium Chloride"
+   ],
+   "disclosure": "2021-06-25",
+   "trials": [
+    {
+     "nct": "NCT04944121",
+     "start": "2021-06-25",
+     "name": "Sodium Chloride 0.9%",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000078784",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000078784"
+   ],
+   "target_names": [
+    "Vortioxetine"
+   ],
+   "disclosure": "2021-09-16",
+   "trials": [
+    {
+     "nct": "NCT05047952",
+     "start": "2021-09-16",
+     "name": "Vortioxetine",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D003474",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D003474"
+   ],
+   "target_names": [
+    "Curcumin"
+   ],
+   "disclosure": "2022-01-17",
+   "trials": [
+    {
+     "nct": "NCT05150782",
+     "start": "2022-01-17",
+     "name": "Curcumin/Boswellia Serrata/Ascorbic acid mixture",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D015636",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D015636"
+   ],
+   "target_names": [
+    "Magnesium Chloride"
+   ],
+   "disclosure": "2022-01-30",
+   "trials": [
+    {
+     "nct": "NCT05630339",
+     "start": "2022-01-30",
+     "name": "Magnesium chloride",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000068877",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000068877"
+   ],
+   "target_names": [
+    "Imatinib Mesylate"
+   ],
+   "disclosure": "2022-02-06",
+   "trials": [
+    {
+     "nct": "NCT05220280",
+     "start": "2022-02-06",
+     "name": "Imatinib",
+     "phases": [
+      "PHASE4"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000069285",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000069285"
+   ],
+   "target_names": [
+    "Infliximab"
+   ],
+   "disclosure": "2022-02-06",
+   "trials": [
+    {
+     "nct": "NCT05220280",
+     "start": "2022-02-06",
+     "name": "Infliximab",
+     "phases": [
+      "PHASE4"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D011562",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D011562"
+   ],
+   "target_names": [
+    "Psilocybin"
+   ],
+   "disclosure": "2022-03-03",
+   "trials": [
+    {
+     "nct": "NCT05163496",
+     "start": "2022-03-03",
+     "name": "Psilocybin (Usona Institute)",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D008790",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D008790"
+   ],
+   "target_names": [
+    "Metoprolol"
+   ],
+   "disclosure": "2022-03-23",
+   "trials": [
+    {
+     "nct": "NCT05096884",
+     "start": "2022-03-23",
+     "name": "Metoprolol Succinate",
+     "phases": [
+      "EARLY_PHASE1"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D024482",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D024482"
+   ],
+   "target_names": [
+    "Vitamin K 2"
+   ],
+   "disclosure": "2022-06-01",
+   "trials": [
+    {
+     "nct": "NCT05356936",
+     "start": "2022-06-01",
+     "name": "Vitamin K2 (MK-7)",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D002762",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D002762"
+   ],
+   "target_names": [
+    "Cholecalciferol"
+   ],
+   "disclosure": "2022-06-01",
+   "trials": [
+    {
+     "nct": "NCT05356936",
+     "start": "2022-06-01",
+     "name": "Vitamin D3",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D010868",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D010868"
+   ],
+   "target_names": [
+    "Pimozide"
+   ],
+   "disclosure": "2022-10-01",
+   "trials": [
+    {
+     "nct": "NCT05507372",
+     "start": "2022-10-01",
+     "name": "Pimozide 1 MG",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D001241",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D001241"
+   ],
+   "target_names": [
+    "Aspirin"
+   ],
+   "disclosure": "2022-12-07",
+   "trials": [
+    {
+     "nct": "NCT05797597",
+     "start": "2022-12-07",
+     "name": "Aspirin 300 Mg Oral Tablet",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D021122",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D021122"
+   ],
+   "target_names": [
+    "Protein Subunits"
+   ],
+   "disclosure": "2022-12-09",
+   "trials": [
+    {
+     "nct": "NCT05689177",
+     "start": "2022-12-09",
+     "name": "Protein subunit vaccine Soberana Plus (FINLAY-FR-1A) is a vaccine against COVID-19 produced by The Finlay Vaccine Institute and The Centre of Molecular Immunology (Republic of Cuba)",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D019808",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D019808"
+   ],
+   "target_names": [
+    "Losartan"
+   ],
+   "disclosure": "2022-12-12",
+   "trials": [
+    {
+     "nct": "NCT05619653",
+     "start": "2022-12-12",
+     "name": "Losartan",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D009536",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D009536"
+   ],
+   "target_names": [
+    "Niacinamide"
+   ],
+   "disclosure": "2023-01-30",
+   "trials": [
+    {
+     "nct": "NCT05703074",
+     "start": "2023-01-30",
+     "name": "Nicotinamide Riboside (NR)",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000077594",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000077594"
+   ],
+   "target_names": [
+    "Nivolumab"
+   ],
+   "disclosure": "2023-02-01",
+   "trials": [
+    {
+     "nct": "NCT05597800",
+     "start": "2023-02-01",
+     "name": "Nivolumab and Ipilimumab",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D010431",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D010431"
+   ],
+   "target_names": [
+    "Pentoxifylline"
+   ],
+   "disclosure": "2023-05-31",
+   "trials": [
+    {
+     "nct": "NCT05513560",
+     "start": "2023-05-31",
+     "name": "Pentoxifylline",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D005419",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D005419"
+   ],
+   "target_names": [
+    "Flavonoids"
+   ],
+   "disclosure": "2023-08-01",
+   "trials": [
+    {
+     "nct": "NCT06064838",
+     "start": "2023-08-01",
+     "name": "Flavonoids",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000493",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000493"
+   ],
+   "target_names": [
+    "Allopurinol"
+   ],
+   "disclosure": "2023-09-01",
+   "trials": [
+    {
+     "nct": "NCT05943821",
+     "start": "2023-09-01",
+     "name": "Allopurinol 200 mg",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D001507",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D001507"
+   ],
+   "target_names": [
+    "Beclomethasone"
+   ],
+   "disclosure": "2023-09-05",
+   "trials": [
+    {
+     "nct": "NCT05970731",
+     "start": "2023-09-05",
+     "name": "Beclomethasone",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D053590",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D053590"
+   ],
+   "target_names": [
+    "Interleukin 1 Receptor Antagonist Protein"
+   ],
+   "disclosure": "2023-09-06",
+   "trials": [
+    {
+     "nct": "NCT05926505",
+     "start": "2023-09-06",
+     "name": "Anakinra 149 MG/ML Prefilled Syringe [Kineret]",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D008775",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D008775"
+   ],
+   "target_names": [
+    "Methylprednisolone"
+   ],
+   "disclosure": "2023-10-01",
+   "trials": [
+    {
+     "nct": "NCT05986422",
+     "start": "2023-10-01",
+     "name": "Methylprednisolone",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D012450",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D012450"
+   ],
+   "target_names": [
+    "Safflower Oil"
+   ],
+   "disclosure": "2023-10-01",
+   "trials": [
+    {
+     "nct": "NCT05705648",
+     "start": "2023-10-01",
+     "name": "Safflower oil",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000069583",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000069583"
+   ],
+   "target_names": [
+    "Pregabalin"
+   ],
+   "disclosure": "2023-10-24",
+   "trials": [
+    {
+     "nct": "NCT05967052",
+     "start": "2023-10-24",
+     "name": "Pregabalin",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D012333",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D012333"
+   ],
+   "target_names": [
+    "RNA, Messenger"
+   ],
+   "disclosure": "2023-10-30",
+   "trials": [
+    {
+     "nct": "NCT06038617",
+     "start": "2023-10-30",
+     "name": "mRNA COVID-19 Vaccine",
+     "phases": [
+      "PHASE4"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000077559",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000077559"
+   ],
+   "target_names": [
+    "Sodium Citrate"
+   ],
+   "disclosure": "2023-12-01",
+   "trials": [
+    {
+     "nct": "NCT06204432",
+     "start": "2023-12-01",
+     "name": "Sodium Citrate",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000069450",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000069450"
+   ],
+   "target_names": [
+    "Liraglutide"
+   ],
+   "disclosure": "2024-01-26",
+   "trials": [
+    {
+     "nct": "NCT06171152",
+     "start": "2024-01-26",
+     "name": "Liraglutide Pen Injector [Saxenda]",
+     "phases": [
+      "EARLY_PHASE1"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D015118",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D015118"
+   ],
+   "target_names": [
+    "Eicosapentaenoic Acid"
+   ],
+   "disclosure": "2024-06-01",
+   "trials": [
+    {
+     "nct": "NCT07711444",
+     "start": "2024-06-01",
+     "name": "Eicosapentaenoic acid (omega-3 fatty acid)",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D011729",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D011729"
+   ],
+   "target_names": [
+    "Pyridostigmine Bromide"
+   ],
+   "disclosure": "2024-09-10",
+   "trials": [
+    {
+     "nct": "NCT06366724",
+     "start": "2024-09-10",
+     "name": "Pyridostigmine",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000068698",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000068698"
+   ],
+   "target_names": [
+    "Tenofovir"
+   ],
+   "disclosure": "2024-10-01",
+   "trials": [
+    {
+     "nct": "NCT06511063",
+     "start": "2024-10-01",
+     "name": "tenofovir disoproxil/emtricitabine",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D003078",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D003078"
+   ],
+   "target_names": [
+    "Colchicine"
+   ],
+   "disclosure": "2025-02-17",
+   "trials": [
+    {
+     "nct": "NCT07280572",
+     "start": "2025-02-17",
+     "name": "colchicine",
+     "phases": [
+      "PHASE3"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D011241",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D011241"
+   ],
+   "target_names": [
+    "Prednisone"
+   ],
+   "disclosure": "2025-03-01",
+   "trials": [
+    {
+     "nct": "NCT06597682",
+     "start": "2025-03-01",
+     "name": "Prednisone",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D019819",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D019819"
+   ],
+   "target_names": [
+    "Budesonide"
+   ],
+   "disclosure": "2025-03-01",
+   "trials": [
+    {
+     "nct": "NCT06597682",
+     "start": "2025-03-01",
+     "name": "Budesonide/Formoterol",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D007649",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D007649"
+   ],
+   "target_names": [
+    "Ketamine"
+   ],
+   "disclosure": "2025-04-28",
+   "trials": [
+    {
+     "nct": "NCT06821087",
+     "start": "2025-04-28",
+     "name": "Ketamine only",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D003401",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D003401"
+   ],
+   "target_names": [
+    "Creatine"
+   ],
+   "disclosure": "2025-07-02",
+   "trials": [
+    {
+     "nct": "NCT06992414",
+     "start": "2025-07-02",
+     "name": "Creatine monohydrate",
+     "phases": [
+      "NA"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000068258",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000068258"
+   ],
+   "target_names": [
+    "Bevacizumab"
+   ],
+   "disclosure": "2025-10-01",
+   "trials": [
+    {
+     "nct": "NCT07089719",
+     "start": "2025-10-01",
+     "name": "Bevacizumab Injection",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000098860",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000098860"
+   ],
+   "target_names": [
+    "Tirzepatide"
+   ],
+   "disclosure": "2025-10-30",
+   "trials": [
+    {
+     "nct": "NCT07128082",
+     "start": "2025-10-30",
+     "name": "Tirzepatide",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D059648",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D059648"
+   ],
+   "target_names": [
+    "Kisspeptins"
+   ],
+   "disclosure": "2026-03-10",
+   "trials": [
+    {
+     "nct": "NCT07224490",
+     "start": "2026-03-10",
+     "name": "Kisspeptin 112-121",
+     "phases": [
+      "PHASE1"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D008012",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D008012"
+   ],
+   "target_names": [
+    "Lidocaine"
+   ],
+   "disclosure": "2026-05-15",
+   "trials": [
+    {
+     "nct": "NCT07567274",
+     "start": "2026-05-15",
+     "name": "DMSO-based otic solution with betahistine, dexamethasone, and lidocaine",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D002331",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D002331"
+   ],
+   "target_names": [
+    "Carnitine"
+   ],
+   "disclosure": "2026-05-15",
+   "trials": [
+    {
+     "nct": "NCT07567274",
+     "start": "2026-05-15",
+     "name": "DMSO-based transdermal cream with levocarnitine and N-acetylcysteine",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  },
+  {
+   "tag": "trial_pasc_D000068180",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "source": "clinicaltrials.gov",
+   "targets": [
+    "ncbi_mesh:D000068180"
+   ],
+   "target_names": [
+    "Aripiprazole"
+   ],
+   "disclosure": "2026-10-01",
+   "trials": [
+    {
+     "nct": "NCT07714213",
+     "start": "2026-10-01",
+     "name": "Aripiprazole (low-dose, 1mg)",
+     "phases": [
+      "PHASE2"
+     ]
+    }
+   ],
+   "n_trials": 1
+  }
+ ]
+}
