@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS fulltext (
   paper_id INTEGER PRIMARY KEY, format TEXT, path TEXT, bytes INTEGER, fetched TEXT);
 
 CREATE TABLE IF NOT EXISTS mesh_descriptors (
-  ui TEXT PRIMARY KEY, name TEXT, tree_numbers TEXT, entry_terms TEXT);
+  ui TEXT PRIMARY KEY, name TEXT, tree_numbers TEXT, entry_terms TEXT, pharm_actions TEXT);
 CREATE INDEX IF NOT EXISTS mesh_name ON mesh_descriptors(name);
 
 CREATE TABLE IF NOT EXISTS ingest_runs (
@@ -79,7 +79,8 @@ def connect(path=None) -> sqlite3.Connection:
     return con
 
 
-MIGRATIONS = {"papers": {"mesh_headings": "TEXT", "chemicals": "TEXT", "keywords": "TEXT"}, "conditions": {"min_date": "TEXT"}}
+MIGRATIONS = {"papers": {"mesh_headings": "TEXT", "chemicals": "TEXT", "keywords": "TEXT"}, "conditions": {"min_date": "TEXT"},
+              "mesh_descriptors": {"pharm_actions": "TEXT"}}
 
 
 def init(con: sqlite3.Connection) -> None:

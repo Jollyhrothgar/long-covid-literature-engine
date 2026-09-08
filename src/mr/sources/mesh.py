@@ -24,11 +24,12 @@ def parse_xml(path):
         for term in el.findall("ConceptList/Concept/TermList/Term/String"):
             if term.text and term.text != name:
                 entries.append(term.text)
+        pa = [x.text for x in el.findall("PharmacologicalActionList/PharmacologicalAction/DescriptorReferredTo/DescriptorName/String") if x.text]
         el.clear()
         while el.getprevious() is not None:
             del el.getparent()[0]
         if ui and name:
-            yield {"UI": ui, "MH": name, "MN": trees, "ENTRY": entries}
+            yield {"UI": ui, "MH": name, "MN": trees, "ENTRY": entries, "PA": pa}
 
 
 def ingest(con, year: int | None = None) -> int:
@@ -44,10 +45,14 @@ def ingest(con, year: int | None = None) -> int:
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_bytes(r.content)
     n = 0
+    have = {r[1] for r in con.execute("PRAGMA table_info(mesh_descriptors)")}
+    if "pharm_actions" not in have:
+        con.execute("ALTER TABLE mesh_descriptors ADD COLUMN pharm_actions TEXT")
     for rec in parse_xml(cache):
         con.execute(
-            "INSERT OR REPLACE INTO mesh_descriptors VALUES (?,?,?,?)",
-            (rec["UI"], rec["MH"], json.dumps(rec["MN"]), json.dumps(rec["ENTRY"]) if rec["ENTRY"] else None),
+            "INSERT OR REPLACE INTO mesh_descriptors (ui, name, tree_numbers, entry_terms, pharm_actions) VALUES (?,?,?,?,?)",
+            (rec["UI"], rec["MH"], json.dumps(rec["MN"]), json.dumps(rec["ENTRY"]) if rec["ENTRY"] else None,
+             json.dumps(rec["PA"]) if rec.get("PA") else None),
         )
         n += 1
     con.commit()

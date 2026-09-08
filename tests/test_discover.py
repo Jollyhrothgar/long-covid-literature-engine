@@ -14,7 +14,8 @@ def test_discover_stores_candidates_with_evidence(tmp_path, monkeypatch):
     ex = db.entity_id(con, "chemical", "ncbi_mesh", "DX", "X")
     ec = db.entity_id(con, "chemical", "ncbi_mesh", "DC", "candidate drug")
     ef = db.entity_id(con, "disease", "ncbi_mesh", "DF", "filler")
-    con.executemany("INSERT OR REPLACE INTO mesh_descriptors VALUES (?,?,?,?)", [("DX", "X", '["D02"]', None), ("DC", "candidate drug", '["D02"]', None), ("DF", "filler", '["C01"]', None)])
+    con.executemany("INSERT OR REPLACE INTO mesh_descriptors (ui, name, tree_numbers, entry_terms, pharm_actions) VALUES (?,?,?,?,?)",
+                    [("DX", "X", '["D02"]', None, None), ("DC", "candidate drug", '["D02"]', None, '["Antiviral Agents"]'), ("DF", "filler", '["C01"]', None, None)])
 
     def paper(i, cond, ents, d):
         pid, _ = db.upsert_paper(con, {"epmc_id": f"MED:{i}", "pub_date": d, "mesh_headings": "[]"})

@@ -7,7 +7,8 @@ from mr.methods import REGISTRY
 
 def _trees(con, ui_to_tree: dict[str, str]):
     import json as _json
-    con.executemany("INSERT OR REPLACE INTO mesh_descriptors VALUES (?,?,?,?)", [(ui, ui, _json.dumps([tree]), None) for ui, tree in ui_to_tree.items()])
+    con.executemany("INSERT OR REPLACE INTO mesh_descriptors (ui, name, tree_numbers, entry_terms, pharm_actions) VALUES (?,?,?,?,?)",
+                    [(ui, ui, _json.dumps([tree]), None, '["Anti-Inflammatory Agents"]' if tree.startswith("D") else None) for ui, tree in ui_to_tree.items()])
 
 
 def test_mesh_graph_abc_recovers_planted_link(tmp_path, monkeypatch):

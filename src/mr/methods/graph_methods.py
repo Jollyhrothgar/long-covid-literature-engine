@@ -60,12 +60,15 @@ def _setup(g: G.Graph, con, cutoff, condition_key, max_intermediates, min_ax, tr
 def _rank(g: G.Graph, paths, known, a_ids, kind, score_fn):
     types = g.types(list(paths))
     want = KIND_TYPES[kind if kind in KIND_TYPES else "mechanism"][g.name]
+    drugs = g.drugs(list(paths)) if kind == "treatment" else None
     out = []
     for c, agg in paths.items():
         if c in known or c in a_ids:
             continue
         t = types.get(c)
         if not t or t[0] not in want:
+            continue
+        if drugs is not None and c not in drugs:
             continue
         out.append((g.ref_of(t), score_fn(c, agg)))
     out.sort(key=lambda x: -x[1])
@@ -128,7 +131,9 @@ def make_methods(backend: str, factory, transfer: bool = False, semantic: bool =
             rows = g.popularity(int(cutoff[:4]))
         types = g.types([e for e, _ in rows])
         want = KIND_TYPES[kind if kind in KIND_TYPES else "mechanism"][g.name]
-        out = [(g.ref_of(types[e]), float(n)) for e, n in rows if e in types and types[e][0] in want and e not in known and e not in a_ids]
+        drugs = g.drugs([e for e, _ in rows]) if kind == "treatment" else None
+        out = [(g.ref_of(types[e]), float(n)) for e, n in rows
+               if e in types and types[e][0] in want and e not in known and e not in a_ids and (drugs is None or e in drugs)]
         out.sort(key=lambda x: -x[1])
         return out
 

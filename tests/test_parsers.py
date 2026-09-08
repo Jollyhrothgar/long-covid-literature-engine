@@ -97,14 +97,19 @@ def test_mesh_xml_parse_and_link(con, tmp_path):
 <DescriptorRecord><DescriptorUI>D000094024</DescriptorUI><DescriptorName><String>Post-Acute COVID-19 Syndrome</String></DescriptorName>
 <TreeNumberList><TreeNumber>C01.748.214.500</TreeNumber></TreeNumberList>
 </DescriptorRecord>
+<DescriptorRecord><DescriptorUI>D009271</DescriptorUI><DescriptorName><String>Naltrexone</String></DescriptorName>
+<TreeNumberList><TreeNumber>D03.132.577</TreeNumber></TreeNumberList>
+<PharmacologicalActionList><PharmacologicalAction><DescriptorReferredTo><DescriptorName><String>Narcotic Antagonists</String></DescriptorName></DescriptorReferredTo></PharmacologicalAction></PharmacologicalActionList>
+</DescriptorRecord>
 </DescriptorRecordSet>"""
     xp = tmp_path / "desc.xml"
     xp.write_text(xml)
     recs = list(mesh.parse_xml(xp))
-    assert [r["UI"] for r in recs] == ["D001812", "D000094024"]
+    assert [r["UI"] for r in recs] == ["D001812", "D000094024", "D009271"]
     assert recs[0]["ENTRY"] == ["Barrier, Blood-Brain"]
-    for r in recs:
-        con.execute("INSERT INTO mesh_descriptors VALUES (?,?,?,?)", (r["UI"], r["MH"], json.dumps(r["MN"]), None))
+    assert recs[2]["PA"] == ["Narcotic Antagonists"] and recs[0]["PA"] == []
+    for r in recs[:2]:
+        con.execute("INSERT INTO mesh_descriptors (ui, name, tree_numbers, entry_terms) VALUES (?,?,?,?)", (r["UI"], r["MH"], json.dumps(r["MN"]), None))
     pid, _ = db.upsert_paper(con, {"epmc_id": "MED:1", "mesh_headings": json.dumps([["Blood-Brain Barrier", 1], ["Post-Acute COVID-19 Syndrome", 0], ["Unknown Heading", 0]])})
     assert mesh.link_headings(con) == 1
     rows = con.execute("SELECT e.type, e.db_id, pe.n_mentions FROM paper_entities pe JOIN entities e ON e.id=pe.entity_id WHERE pe.source='mesh' ORDER BY e.db_id").fetchall()

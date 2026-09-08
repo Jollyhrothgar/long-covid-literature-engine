@@ -134,6 +134,9 @@ class Graph:
     def intermediate_ok(self, ids: list[int]) -> set[int]:
         return set(ids)
 
+    def drugs(self, ids: list[int]) -> set[int]:
+        return set(ids)
+
     def popularity(self, year: int, min_n: int = 3) -> list[tuple[int, int]]:
         return self.con.execute("SELECT e, sum(n) n FROM entity_year WHERE year < ? GROUP BY e HAVING n >= ?", (year, min_n)).fetchall()
 
@@ -240,6 +243,14 @@ class MeshGraph(Graph):
     def ref_of(self, t: tuple[str, str]) -> str:
         return t[1]
 
+    def drugs(self, ids: list[int]) -> set[int]:
+        """Headings with a MeSH pharmacological action: drugs, biologics, supplements with known activity."""
+        ok: set[int] = set()
+        for i in range(0, len(ids), 900):
+            chunk = ids[i : i + 900]
+            ok.update(r[0] for r in self.con.execute(f"SELECT id FROM entities WHERE is_drug=1 AND id IN ({','.join('?' * len(chunk))})", chunk))
+        return ok
+
     def intermediate_ok(self, ids: list[int]) -> set[int]:
         """Headings eligible as intermediates (biological trees, not check-tags or techniques)."""
         ok: set[int] = set()
@@ -289,7 +300,8 @@ def refresh_entities(g: sqlite3.Connection, main_con_path=None) -> int:
     g.execute("DROP TABLE IF EXISTS entities")
     g.execute(f"ATTACH DATABASE '{main_con_path or config.DB_PATH}' AS m")
     g.execute("""CREATE TABLE entities AS
-                 SELECT e.id, e.type, e.db, e.db_id, e.name, md.tree_numbers, 0 AS xok
+                 SELECT e.id, e.type, e.db, e.db_id, e.name, md.tree_numbers, 0 AS xok,
+                        CASE WHEN md.pharm_actions IS NOT NULL THEN 1 ELSE 0 END AS is_drug
                  FROM m.entities e LEFT JOIN m.mesh_descriptors md ON md.ui = e.db_id
                  WHERE e.db='ncbi_mesh' AND e.id IN (SELECT DISTINCT entity_id FROM m.paper_entities WHERE source='mesh')""")
     g.execute("CREATE UNIQUE INDEX ent_id ON entities(id)")
