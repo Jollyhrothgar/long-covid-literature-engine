@@ -203,6 +203,24 @@ months before the literature makes them, and ABC via sister conditions is
 the best method for treatments while popularity-in-sisters remains best for
 mechanism landmarks. Report: `reports/backtest_mesh_auto_treatment.md`.
 
+### Predicate-aware last hop (relation graph, 2026-09-08)
+
+Restricting the intermediate-to-candidate hop to treat / cause / inhibit /
+stimulate / correlate edges (no bare 'associate') changed little on the
+landmark set: ABC gained one top-10 hit at 36 months, DWPC lost its two
+top-10 hits at 6 months. Kept as an option, not a default.
+Report: `reports/backtest_global_semantic.md`.
+
+### First discovery run and the intermediate filter (2026-09-08)
+
+The first `mr discover` run for PASC treatments ranked multiple sclerosis
+drugs first, reached through check-tag and technique headings ("Treatment
+Outcome", "Magnetic Resonance Imaging", "Immunosuppressive Agents") and the
+70k-paper MS context corpus. Intermediates on the MeSH graph are now limited
+to biological trees (anatomy, diseases, chemicals, psychology, phenomena),
+check-tags are excluded, and headings present in more than 5% of documents
+are skipped. Backtests were rerun after the change (see below).
+
 ## 6. Output
 
 A single Markdown report per run: table of methods by lead time, MRR, and

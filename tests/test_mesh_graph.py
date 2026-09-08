@@ -5,6 +5,11 @@ from mr import graph as G
 from mr.methods import REGISTRY
 
 
+def _trees(con, ui_to_tree: dict[str, str]):
+    import json as _json
+    con.executemany("INSERT OR REPLACE INTO mesh_descriptors VALUES (?,?,?,?)", [(ui, ui, _json.dumps([tree]), None) for ui, tree in ui_to_tree.items()])
+
+
 def test_mesh_graph_abc_recovers_planted_link(tmp_path, monkeypatch):
     monkeypatch.setattr(G, "MESH_DB", tmp_path / "mg.sqlite")
     monkeypatch.setattr(db.config, "DB_PATH", tmp_path / "m.sqlite")
@@ -15,6 +20,7 @@ def test_mesh_graph_abc_recovers_planted_link(tmp_path, monkeypatch):
     ex = db.entity_id(con, "chemical", "ncbi_mesh", "DX", "X")
     ec = db.entity_id(con, "gene", "ncbi_mesh", "DC", "target")
     ez = db.entity_id(con, "chemical", "ncbi_mesh", "DZ", "unrelated")
+    _trees(con, {"DA": "C01", "DX": "D02", "DC": "D12", "DZ": "D02"})
 
     def paper(i, cond, ents, d):
         pid, _ = db.upsert_paper(con, {"epmc_id": f"MED:{i}", "pub_date": d, "mesh_headings": json.dumps([])})
@@ -70,6 +76,7 @@ def test_transfer_finds_link_only_reachable_via_sister_literature(tmp_path, monk
     ex = db.entity_id(con, "chemical", "ncbi_mesh", "DX", "X")
     ec = db.entity_id(con, "gene", "ncbi_mesh", "DC", "target")
     ef = db.entity_id(con, "disease", "ncbi_mesh", "DF", "filler")
+    _trees(con, {"DX": "D02", "DC": "D12", "DF": "C01"})
 
     def paper(i, cond, ents, d):
         pid, _ = db.upsert_paper(con, {"epmc_id": f"MED:{i}", "pub_date": d, "mesh_headings": "[]"})
@@ -91,3 +98,13 @@ def test_transfer_finds_link_only_reachable_via_sister_literature(tmp_path, monk
     assert transfer and transfer[0][0] == "ncbi_mesh:DC"
     pop_t = REGISTRY["popularity_transfer_mesh"](con, set(), "2020-06-01", "mechanism", condition_key="pasc")
     assert "ncbi_mesh:DX" in [r for r, _ in pop_t]
+
+
+def test_xok_tree_filter():
+    assert G._xok("Fibrin", ["D05.750.078.410", "D12.776.124.125.500"]) == 1
+    assert G._xok("Treatment Outcome", ["E01.789.800", "N04.761.559.590.800", "N05.715.360.575.575.800"]) == 0
+    assert G._xok("Humans", ["B01.050.150.900.649.313.988.400.112.400.400"]) == 0
+    assert G._xok("Magnetic Resonance Imaging", ["E01.370.350.825.500"]) == 0
+    assert G._xok("Mitochondria", ["A11.284.430.214.190.875"]) == 1
+    assert G._xok("Blood-Brain Barrier", ["A08.186.211.180", "G07.203.300"]) == 1
+    assert G._xok("Unknown", []) == 0

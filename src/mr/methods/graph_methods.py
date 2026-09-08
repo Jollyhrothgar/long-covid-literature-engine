@@ -11,7 +11,7 @@ KIND_TYPES = {
 }
 # hub intermediates: exclude on the relation graph (they are cheap to skip and add noise); keep on the MeSH graph,
 # where 'COVID-19' is the bridge from PASC papers to the acute literature, and let dwpc down-weight them instead.
-GENERIC_LIMIT = {"global": 0.005, "mesh": 1.0}
+GENERIC_LIMIT = {"global": 0.005, "mesh": 0.05}
 
 # Predicate-aware last hop on the relation graph: only causal / therapeutic edges between the
 # intermediate and the candidate, not bare co-mention 'associate'.
@@ -43,7 +43,8 @@ def _setup(g: G.Graph, con, cutoff, condition_key, max_intermediates, min_ax, tr
                 pool[e] = pool.get(e, 0) + n
     year = int(cutoff[:4])
     total = g.total_docs(cutoff)
-    xs = sorted(((e, n) for e, n in pool.items() if n >= min_ax), key=lambda x: -x[1])
+    eligible = g.intermediate_ok([e for e, n in pool.items() if n >= min_ax])
+    xs = sorted(((e, n) for e, n in pool.items() if n >= min_ax and e in eligible), key=lambda x: -x[1])
     x_ids, deg = [], {}
     for e, n in xs:
         d = g.degree(e, year)

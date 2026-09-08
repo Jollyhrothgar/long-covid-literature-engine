@@ -7,6 +7,7 @@ Two backends:
 Both expose entity refs 'db:db_id' so the harness scores them on one scoreboard.
 """
 
+import json
 import sqlite3
 from datetime import date
 
@@ -130,6 +131,9 @@ class Graph:
         """ISO date of the earliest doc linking condition A to any of the target refs, or None."""
         raise NotImplementedError
 
+    def intermediate_ok(self, ids: list[int]) -> set[int]:
+        return set(ids)
+
     def popularity(self, year: int, min_n: int = 3) -> list[tuple[int, int]]:
         return self.con.execute("SELECT e, sum(n) n FROM entity_year WHERE year < ? GROUP BY e HAVING n >= ?", (year, min_n)).fetchall()
 
@@ -236,6 +240,14 @@ class MeshGraph(Graph):
     def ref_of(self, t: tuple[str, str]) -> str:
         return t[1]
 
+    def intermediate_ok(self, ids: list[int]) -> set[int]:
+        """Headings eligible as intermediates (biological trees, not check-tags or techniques)."""
+        ok: set[int] = set()
+        for i in range(0, len(ids), 900):
+            chunk = ids[i : i + 900]
+            ok.update(r[0] for r in self.con.execute(f"SELECT id FROM entities WHERE xok=1 AND id IN ({','.join('?' * len(chunk))})", chunk))
+        return ok
+
     def resolve_refs(self, refs):
         ids = []
         for ref in refs:
@@ -254,6 +266,40 @@ class MeshGraph(Graph):
         return _kth_date(rows)
 
 
+# MeSH trees whose headings can act as intermediates: anatomy, organisms below the check-tag level are
+# excluded separately, diseases, chemicals and drugs, psychiatry/psychology, biological phenomena.
+# Excluded: E (techniques), G17 (mathematical concepts), H (disciplines), I, J, K, L, M (persons), N (health care),
+# V (publication characteristics), Z (geographic), and check-tag organisms B01.050.150.900.649 (Humans) etc.
+XOK_TREES = ("A", "C", "D", "F", "G")
+XNO_PREFIX = ("G17", "B01", "F04")  # mathematical concepts, eukaryote check-tags, behavioral disciplines
+CHECK_TAGS = {"Humans", "Animals", "Mice", "Rats", "Male", "Female", "Adult", "Aged", "Aged, 80 and over", "Middle Aged",
+              "Young Adult", "Adolescent", "Child", "Child, Preschool", "Infant", "Infant, Newborn", "Pregnancy"}
+
+
+def _xok(name: str, trees: list[str]) -> int:
+    if name in CHECK_TAGS or not trees:
+        return 0
+    if all(t.startswith(XNO_PREFIX) for t in trees):
+        return 0
+    return int(any(t[0] in XOK_TREES for t in trees))
+
+
+def refresh_entities(g: sqlite3.Connection, main_con_path=None) -> int:
+    """(Re)build the entities table with the intermediate-eligibility flag xok from MeSH tree numbers."""
+    g.execute("DROP TABLE IF EXISTS entities")
+    g.execute(f"ATTACH DATABASE '{main_con_path or config.DB_PATH}' AS m")
+    g.execute("""CREATE TABLE entities AS
+                 SELECT e.id, e.type, e.db, e.db_id, e.name, md.tree_numbers, 0 AS xok
+                 FROM m.entities e LEFT JOIN m.mesh_descriptors md ON md.ui = e.db_id
+                 WHERE e.db='ncbi_mesh' AND e.id IN (SELECT DISTINCT entity_id FROM m.paper_entities WHERE source='mesh')""")
+    g.execute("CREATE UNIQUE INDEX ent_id ON entities(id)")
+    rows = g.execute("SELECT id, name, tree_numbers FROM entities").fetchall()
+    g.executemany("UPDATE entities SET xok=? WHERE id=?", [(_xok(n, json.loads(t) if t else []), i) for i, n, t in rows])
+    g.commit()
+    g.execute("DETACH DATABASE m")
+    return g.execute("SELECT sum(xok) FROM entities").fetchone()[0]
+
+
 def build_mesh_graph(main_con: sqlite3.Connection, progress=None) -> int:
     """Materialise data/mesh_graph.sqlite from paper_entities(source='mesh') in the main corpus."""
     if MESH_DB.exists():
@@ -261,9 +307,8 @@ def build_mesh_graph(main_con: sqlite3.Connection, progress=None) -> int:
     g = sqlite3.connect(MESH_DB)
     g.execute("PRAGMA journal_mode=WAL")
     g.execute("PRAGMA synchronous=OFF")
+    refresh_entities(g)
     g.execute(f"ATTACH DATABASE '{config.DB_PATH}' AS m")
-    g.execute("CREATE TABLE entities AS SELECT id, type, db, db_id, name FROM m.entities WHERE db='ncbi_mesh' AND id IN (SELECT DISTINCT entity_id FROM m.paper_entities WHERE source='mesh')")
-    g.execute("CREATE UNIQUE INDEX ent_id ON entities(id)")
     g.execute("""CREATE TABLE doc_dates AS SELECT p.id pmid, CAST(julianday(p.pub_date) - 2440587.5 AS INTEGER) d
                  FROM m.papers p WHERE p.pub_date IS NOT NULL AND p.id IN (SELECT DISTINCT paper_id FROM m.paper_entities WHERE source='mesh')""")
     g.execute("CREATE UNIQUE INDEX dd_pmid ON doc_dates(pmid)")
