@@ -212,6 +212,25 @@ def auto_gold(condition: str = "pasc", kind: str = "treatment", min_papers: int 
 
 
 @app.command()
+def discover(condition: str = "pasc", kind: str = "treatment", method: str = "abc_transfer_mesh",
+             cutoff: str = typer.Option(None, help="ISO date; default today"), top: int = 100, note: str = ""):
+    """Run a method at a cutoff and store ranked candidates with evidence trails in the hypotheses table."""
+    from mr import discover as D
+    from mr.methods.graph_methods import SISTERS
+
+    con = db.connect()
+    run_id, rows = D.run(con, condition, kind, method, cutoff, top, note)
+    cut = rows and con.execute("SELECT cutoff FROM discover_runs WHERE id=?", (run_id,)).fetchone()[0]
+    md = D.to_markdown(condition, kind, method, cut, rows, SISTERS.get(condition, []) if "transfer" in method else [])
+    path = config.ROOT / "reports" / f"discover_{condition}_{kind}_{method}_{cut}.md"
+    path.write_text(md)
+    out.print(f"run #{run_id}: {len(rows)} candidates stored; report {path}")
+    for r in rows[:15]:
+        via = ", ".join(e["x_name"] for e in r["evidence"].get("intermediates", [])[:3])
+        out.print(f"  {r['rank']:3d}  {r['name'][:45]:45s} {r['score']:8.3g}  via {via}")
+
+
+@app.command()
 def stats():
     """Corpus, entity and relation counts, per condition."""
     con = db.connect()
