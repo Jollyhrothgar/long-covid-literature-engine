@@ -100,10 +100,14 @@ def ingest_pubtator_dated():
 
 
 @ingest_app.command("mesh-graph")
-def ingest_mesh_graph():
+def ingest_mesh_graph(cond_only: bool = typer.Option(False, help="Only rebuild the per-condition monthly counts table")):
     """Build data/mesh_graph.sqlite: time-sliced co-occurrence of curated MeSH headings in the corpus."""
     from mr import graph as G
 
+    if cond_only:
+        g = G.MeshGraph()
+        out.print(f"{G.build_cond_entity_month(g.con):,} condition-entity-month rows")
+        return
     con = db.connect()
     n = G.build_mesh_graph(con, progress=lambda m: out.print(f"  {m}"))
     out.print(f"{n:,} co-occurrence rows")

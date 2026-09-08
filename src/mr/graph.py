@@ -26,6 +26,12 @@ def min_days(main_con, condition_key: str) -> int:
     return days(row[0]) if row and row[0] else 0
 
 
+def _month(d: int) -> int:
+    """days-since-epoch -> months-since-epoch (year*12 + month-1)."""
+    dt = date.fromordinal(date(1970, 1, 1).toordinal() + d)
+    return dt.year * 12 + dt.month - 1
+
+
 def _kth_date(rows: list[tuple[int, int]]) -> str | None:
     """rows: (doc, d) ascending by d; returns the FIRST_LINK_K-th date, or the last if fewer docs exist."""
     if not rows:
@@ -197,15 +203,18 @@ class MeshGraph(Graph):
         return [r[0] for r in self.con.execute("SELECT paper_id FROM paper_cond WHERE condition_key=? AND d >= ? AND d < ?", (condition_key, floor, days(cutoff)))]
 
     def neighbours_of_condition(self, condition_key: str | list[str], cutoff: str, floor: int = 0) -> dict[int, int]:
+        """entity -> papers of the condition(s) mentioning it, dated in [floor, cutoff). Uses the precomputed
+        cond_entity_month table (month granularity) so large context conditions cost an indexed range scan."""
         keys = [condition_key] if isinstance(condition_key, str) else condition_key
-        self.con.execute("DROP TABLE IF EXISTS temp.ap")
-        self.con.execute("CREATE TEMP TABLE ap (paper_id INTEGER PRIMARY KEY)")
-        for k in keys:
-            self.con.executemany("INSERT OR IGNORE INTO temp.ap VALUES (?)", [(p,) for p in self.a_papers(k, cutoff, floor)])
-        q = """SELECT e, count(DISTINCT pmid) FROM (
-                 SELECT s e, pmid FROM cooc JOIN temp.ap ON temp.ap.paper_id = cooc.pmid
-                 UNION ALL SELECT o e, pmid FROM cooc JOIN temp.ap ON temp.ap.paper_id = cooc.pmid) GROUP BY e"""
-        return {r[0]: r[1] for r in self.con.execute(q)}
+        if not keys:
+            return {}
+        lo = _month(floor) if floor else 0
+        hi = _month(days(cutoff))
+        ph = ",".join("?" * len(keys))
+        out: dict[int, int] = {}
+        for e, n in self.con.execute(f"SELECT e, sum(n) FROM cond_entity_month WHERE condition_key IN ({ph}) AND m >= ? AND m < ? GROUP BY e", (*keys, lo, hi)):
+            out[e] = n
+        return out
 
     def types(self, ids):
         out = {}
@@ -270,8 +279,24 @@ def build_mesh_graph(main_con: sqlite3.Connection, progress=None) -> int:
                  SELECT e, CAST(strftime('%Y', d * 86400, 'unixepoch') AS INTEGER) year, count(*) n FROM (
                    SELECT s e, d FROM cooc UNION ALL SELECT o e, d FROM cooc) GROUP BY e, year""")
     g.execute("CREATE INDEX ey_e ON entity_year(e, year)")
-    g.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
-    g.execute("INSERT INTO meta VALUES ('built', ?)", (db.now(),))
+    build_cond_entity_month(g)
+    g.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
+    g.execute("INSERT OR REPLACE INTO meta VALUES ('built', ?)", (db.now(),))
     g.commit()
     g.close()
     return n
+
+
+def build_cond_entity_month(g: sqlite3.Connection) -> int:
+    """cond_entity_month(condition_key, e, m, n): papers of each condition mentioning each heading, per month.
+    Needs the main db attached as m (as in build_mesh_graph) or an already-built paper_cond table."""
+    g.execute("DROP TABLE IF EXISTS cond_entity_month")
+    g.execute("""CREATE TABLE cond_entity_month AS
+                 SELECT pc.condition_key, e, (CAST(strftime('%Y', pc.d * 86400, 'unixepoch') AS INTEGER) * 12
+                        + CAST(strftime('%m', pc.d * 86400, 'unixepoch') AS INTEGER) - 1) m, count(DISTINCT pmid) n
+                 FROM (SELECT s e, pmid FROM cooc UNION ALL SELECT o e, pmid FROM cooc) x
+                 JOIN paper_cond pc ON pc.paper_id = x.pmid
+                 GROUP BY pc.condition_key, e, m""")
+    g.execute("CREATE INDEX cem_cond ON cond_entity_month(condition_key, m)")
+    g.commit()
+    return g.execute("SELECT count(*) FROM cond_entity_month").fetchone()[0]
