@@ -2,184 +2,49 @@
  "_doc": "auto-generated emerging-link gold; see mr/autogold.py",
  "entries": [
   {
-   "tag": "auto_pasc_C000656703",
+   "tag": "auto_pasc_D019438",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-03-05",
+   "disclosure": "2021-02-02",
    "targets": [
-    "ncbi_mesh:C000656703"
+    "ncbi_mesh:D019438"
    ],
    "target_names": [
-    "molnupiravir"
+    "Ritonavir"
    ],
-   "n_a_papers_total": 508,
-   "n_prior_outside_a": 90
+   "n_a_papers_total": 101,
+   "n_prior_outside_a": 387
   },
   {
-   "tag": "auto_pasc_C000711968",
+   "tag": "auto_pasc_D035683",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-05-28",
+   "disclosure": "2021-04-06",
    "targets": [
-    "ncbi_mesh:C000711968"
+    "ncbi_mesh:D035683"
    ],
    "target_names": [
-    "etesevimab"
+    "MicroRNAs"
    ],
-   "n_a_papers_total": 141,
-   "n_prior_outside_a": 121
+   "n_a_papers_total": 80,
+   "n_prior_outside_a": 547
   },
   {
-   "tag": "auto_pasc_D013654",
+   "tag": "auto_pasc_D000911",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-04-01",
+   "disclosure": "2021-03-17",
    "targets": [
-    "ncbi_mesh:D013654"
+    "ncbi_mesh:D000911"
    ],
    "target_names": [
-    "Taurine"
+    "Antibodies Monoclonal"
    ],
-   "n_a_papers_total": 103,
-   "n_prior_outside_a": 239
-  },
-  {
-   "tag": "auto_pasc_C101425",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-19",
-   "targets": [
-    "ncbi_mesh:C101425"
-   ],
-   "target_names": [
-    "posaconazole"
-   ],
-   "n_a_papers_total": 100,
-   "n_prior_outside_a": 117
-  },
-  {
-   "tag": "auto_pasc_D007736",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D007736"
-   ],
-   "target_names": [
-    "Kynurenic Acid"
-   ],
-   "n_a_papers_total": 96,
-   "n_prior_outside_a": 147
-  },
-  {
-   "tag": "auto_pasc_D013755",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D013755"
-   ],
-   "target_names": [
-    "Tetradecanoylphorbol Acetate"
-   ],
-   "n_a_papers_total": 88,
-   "n_prior_outside_a": 433
-  },
-  {
-   "tag": "auto_pasc_D013109",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-06-26",
-   "targets": [
-    "ncbi_mesh:D013109"
-   ],
-   "target_names": [
-    "Sphingomyelins"
-   ],
-   "n_a_papers_total": 85,
-   "n_prior_outside_a": 329
-  },
-  {
-   "tag": "auto_pasc_C005958",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-02-23",
-   "targets": [
-    "ncbi_mesh:C005958"
-   ],
-   "target_names": [
-    "palmidrol"
-   ],
-   "n_a_papers_total": 77,
-   "n_prior_outside_a": 97
-  },
-  {
-   "tag": "auto_pasc_C116917",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:C116917"
-   ],
-   "target_names": [
-    "acylcarnitine"
-   ],
-   "n_a_papers_total": 74,
-   "n_prior_outside_a": 153
-  },
-  {
-   "tag": "auto_pasc_D008911",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D008911"
-   ],
-   "target_names": [
-    "Minocycline"
-   ],
-   "n_a_papers_total": 73,
-   "n_prior_outside_a": 514
-  },
-  {
-   "tag": "auto_pasc_D016202",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D016202"
-   ],
-   "target_names": [
-    "N-Methylaspartate"
-   ],
-   "n_a_papers_total": 73,
-   "n_prior_outside_a": 410
-  },
-  {
-   "tag": "auto_pasc_D007649",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D007649"
-   ],
-   "target_names": [
-    "Ketamine"
-   ],
-   "n_a_papers_total": 66,
-   "n_prior_outside_a": 357
+   "n_a_papers_total": 78,
+   "n_prior_outside_a": 1872
   },
   {
    "tag": "auto_pasc_D014815",
@@ -197,199 +62,49 @@
    "n_prior_outside_a": 308
   },
   {
-   "tag": "auto_pasc_D002112",
+   "tag": "auto_pasc_D011392",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-05-11",
+   "disclosure": "2021-12-09",
    "targets": [
-    "ncbi_mesh:D002112"
+    "ncbi_mesh:D011392"
    ],
    "target_names": [
-    "Calcifediol"
+    "Proline"
    ],
-   "n_a_papers_total": 65,
-   "n_prior_outside_a": 297
+   "n_a_papers_total": 57,
+   "n_prior_outside_a": 58
   },
   {
-   "tag": "auto_pasc_D000068877",
+   "tag": "auto_pasc_D012333",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-01-25",
+   "disclosure": "2021-04-15",
    "targets": [
-    "ncbi_mesh:D000068877"
+    "ncbi_mesh:D012333"
    ],
    "target_names": [
-    "Imatinib Mesylate"
+    "RNA, Messenger"
    ],
-   "n_a_papers_total": 62,
-   "n_prior_outside_a": 398
+   "n_a_papers_total": 55,
+   "n_prior_outside_a": 1372
   },
   {
    "tag": "auto_pasc_D009570",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-02-23",
+   "disclosure": "2021-12-09",
    "targets": [
     "ncbi_mesh:D009570"
    ],
    "target_names": [
     "Nitriles"
    ],
-   "n_a_papers_total": 61,
-   "n_prior_outside_a": 366
-  },
-  {
-   "tag": "auto_pasc_D007656",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-05-28",
-   "targets": [
-    "ncbi_mesh:D007656"
-   ],
-   "target_names": [
-    "Ketoglutaric Acids"
-   ],
-   "n_a_papers_total": 60,
-   "n_prior_outside_a": 154
-  },
-  {
-   "tag": "auto_pasc_D007769",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-12-09",
-   "targets": [
-    "ncbi_mesh:D007769"
-   ],
-   "target_names": [
-    "Lactams"
-   ],
-   "n_a_papers_total": 59,
-   "n_prior_outside_a": 107
-  },
-  {
-   "tag": "auto_pasc_D045265",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-13",
-   "targets": [
-    "ncbi_mesh:D045265"
-   ],
-   "target_names": [
-    "Natriuretic Peptides"
-   ],
-   "n_a_papers_total": 58,
-   "n_prior_outside_a": 122
-  },
-  {
-   "tag": "auto_pasc_D063388",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D063388"
-   ],
-   "target_names": [
-    "Endocannabinoids"
-   ],
-   "n_a_papers_total": 55,
-   "n_prior_outside_a": 410
-  },
-  {
-   "tag": "auto_pasc_C508735",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-16",
-   "targets": [
-    "ncbi_mesh:C508735"
-   ],
-   "target_names": [
-    "isavuconazole"
-   ],
-   "n_a_papers_total": 54,
-   "n_prior_outside_a": 56
-  },
-  {
-   "tag": "auto_pasc_D014978",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D014978"
-   ],
-   "target_names": [
-    "Xenon"
-   ],
-   "n_a_papers_total": 54,
-   "n_prior_outside_a": 62
-  },
-  {
-   "tag": "auto_pasc_D000077408",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D000077408"
-   ],
-   "target_names": [
-    "Modafinil"
-   ],
    "n_a_papers_total": 53,
-   "n_prior_outside_a": 268
-  },
-  {
-   "tag": "auto_pasc_D008054",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-06-30",
-   "targets": [
-    "ncbi_mesh:D008054"
-   ],
-   "target_names": [
-    "Lipid Peroxides"
-   ],
-   "n_a_papers_total": 52,
-   "n_prior_outside_a": 236
-  },
-  {
-   "tag": "auto_pasc_D011073",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-27",
-   "targets": [
-    "ncbi_mesh:D011073"
-   ],
-   "target_names": [
-    "Polyamines"
-   ],
-   "n_a_papers_total": 51,
-   "n_prior_outside_a": 180
-  },
-  {
-   "tag": "auto_pasc_C034753",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2022-01-15",
-   "targets": [
-    "ncbi_mesh:C034753"
-   ],
-   "target_names": [
-    "5-benzylacyclouridine"
-   ],
-   "n_a_papers_total": 50,
-   "n_prior_outside_a": 105
+   "n_prior_outside_a": 313
   },
   {
    "tag": "auto_pasc_D000086462",
@@ -422,184 +137,19 @@
    "n_prior_outside_a": 498
   },
   {
-   "tag": "auto_pasc_C483858",
+   "tag": "auto_pasc_D006854",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-02-23",
+   "disclosure": "2021-07-01",
    "targets": [
-    "ncbi_mesh:C483858"
+    "ncbi_mesh:D006854"
    ],
    "target_names": [
-    "phosphatidylethanolamine"
+    "Hydrocortisone"
    ],
    "n_a_papers_total": 47,
-   "n_prior_outside_a": 215
-  },
-  {
-   "tag": "auto_pasc_C018613",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-09-03",
-   "targets": [
-    "ncbi_mesh:C018613"
-   ],
-   "target_names": [
-    "nicotinamide-beta-riboside"
-   ],
-   "n_a_papers_total": 46,
-   "n_prior_outside_a": 70
-  },
-  {
-   "tag": "auto_pasc_D000077562",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-16",
-   "targets": [
-    "ncbi_mesh:D000077562"
-   ],
-   "target_names": [
-    "Valganciclovir"
-   ],
-   "n_a_papers_total": 45,
-   "n_prior_outside_a": 200
-  },
-  {
-   "tag": "auto_pasc_D008694",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D008694"
-   ],
-   "target_names": [
-    "Methamphetamine"
-   ],
-   "n_a_papers_total": 45,
-   "n_prior_outside_a": 187
-  },
-  {
-   "tag": "auto_pasc_D011886",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D011886"
-   ],
-   "target_names": [
-    "Radon"
-   ],
-   "n_a_papers_total": 45,
-   "n_prior_outside_a": 199
-  },
-  {
-   "tag": "auto_pasc_D004164",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-04-17",
-   "targets": [
-    "ncbi_mesh:D004164"
-   ],
-   "target_names": [
-    "Diphosphonates"
-   ],
-   "n_a_papers_total": 44,
-   "n_prior_outside_a": 373
-  },
-  {
-   "tag": "auto_pasc_D055549",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-04-24",
-   "targets": [
-    "ncbi_mesh:D055549"
-   ],
-   "target_names": [
-    "Volatile Organic Compounds"
-   ],
-   "n_a_papers_total": 44,
-   "n_prior_outside_a": 319
-  },
-  {
-   "tag": "auto_pasc_D000080242",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-03-31",
-   "targets": [
-    "ncbi_mesh:D000080242"
-   ],
-   "target_names": [
-    "8-Hydroxy-2'-Deoxyguanosine"
-   ],
-   "n_a_papers_total": 43,
-   "n_prior_outside_a": 150
-  },
-  {
-   "tag": "auto_pasc_D000108",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-06-28",
-   "targets": [
-    "ncbi_mesh:D000108"
-   ],
-   "target_names": [
-    "Acetylcarnitine"
-   ],
-   "n_a_papers_total": 42,
-   "n_prior_outside_a": 148
-  },
-  {
-   "tag": "auto_pasc_D003562",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-07-19",
-   "targets": [
-    "ncbi_mesh:D003562"
-   ],
-   "target_names": [
-    "Cytidine"
-   ],
-   "n_a_papers_total": 42,
-   "n_prior_outside_a": 160
-  },
-  {
-   "tag": "auto_pasc_D003687",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-28",
-   "targets": [
-    "ncbi_mesh:D003687"
-   ],
-   "target_names": [
-    "Dehydroepiandrosterone"
-   ],
-   "n_a_papers_total": 42,
-   "n_prior_outside_a": 238
-  },
-  {
-   "tag": "auto_pasc_D004077",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-01",
-   "targets": [
-    "ncbi_mesh:D004077"
-   ],
-   "target_names": [
-    "Digoxin"
-   ],
-   "n_a_papers_total": 42,
-   "n_prior_outside_a": 296
+   "n_prior_outside_a": 618
   },
   {
    "tag": "auto_pasc_D007252",
@@ -617,259 +167,94 @@
    "n_prior_outside_a": 1020
   },
   {
-   "tag": "auto_pasc_D013196",
+   "tag": "auto_pasc_D010455",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-08-28",
+   "disclosure": "2021-08-04",
    "targets": [
-    "ncbi_mesh:D013196"
+    "ncbi_mesh:D010455"
    ],
    "target_names": [
-    "Dihydrotestosterone"
+    "Peptides"
    ],
    "n_a_papers_total": 42,
-   "n_prior_outside_a": 125
+   "n_prior_outside_a": 1325
   },
   {
-   "tag": "auto_pasc_D014363",
+   "tag": "auto_pasc_D009569",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-05-10",
+   "disclosure": "2021-02-01",
    "targets": [
-    "ncbi_mesh:D014363"
+    "ncbi_mesh:D009569"
    ],
    "target_names": [
-    "Tryptamines"
-   ],
-   "n_a_papers_total": 42,
-   "n_prior_outside_a": 213
-  },
-  {
-   "tag": "auto_pasc_C003402",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-14",
-   "targets": [
-    "ncbi_mesh:C003402"
-   ],
-   "target_names": [
-    "sapropterin"
+    "Nitric Oxide"
    ],
    "n_a_papers_total": 41,
-   "n_prior_outside_a": 108
+   "n_prior_outside_a": 321
   },
   {
-   "tag": "auto_pasc_D016210",
+   "tag": "auto_pasc_D010750",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-01-01",
+   "disclosure": "2021-09-17",
    "targets": [
-    "ncbi_mesh:D016210"
+    "ncbi_mesh:D010750"
    ],
    "target_names": [
-    "Methacholine Chloride"
-   ],
-   "n_a_papers_total": 41,
-   "n_prior_outside_a": 124
-  },
-  {
-   "tag": "auto_pasc_C016635",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-06-26",
-   "targets": [
-    "ncbi_mesh:C016635"
-   ],
-   "target_names": [
-    "acetoacetic acid"
-   ],
-   "n_a_papers_total": 39,
-   "n_prior_outside_a": 81
-  },
-  {
-   "tag": "auto_pasc_D014700",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-08-17",
-   "targets": [
-    "ncbi_mesh:D014700"
-   ],
-   "target_names": [
-    "Verapamil"
-   ],
-   "n_a_papers_total": 39,
-   "n_prior_outside_a": 292
-  },
-  {
-   "tag": "auto_pasc_D017964",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-02-05",
-   "targets": [
-    "ncbi_mesh:D017964"
-   ],
-   "target_names": [
-    "Itraconazole"
-   ],
-   "n_a_papers_total": 39,
-   "n_prior_outside_a": 239
-  },
-  {
-   "tag": "auto_pasc_D062907",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-12-03",
-   "targets": [
-    "ncbi_mesh:D062907"
-   ],
-   "target_names": [
-    "Oxaloacetic Acid"
-   ],
-   "n_a_papers_total": 39,
-   "n_prior_outside_a": 70
-  },
-  {
-   "tag": "auto_pasc_C008922",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-06-17",
-   "targets": [
-    "ncbi_mesh:C008922"
-   ],
-   "target_names": [
-    "piperine"
-   ],
-   "n_a_papers_total": 37,
-   "n_prior_outside_a": 86
-  },
-  {
-   "tag": "auto_pasc_C009462",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-06-23",
-   "targets": [
-    "ncbi_mesh:C009462"
-   ],
-   "target_names": [
-    "thioflavin T"
-   ],
-   "n_a_papers_total": 37,
-   "n_prior_outside_a": 51
-  },
-  {
-   "tag": "auto_pasc_C010737",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-10-02",
-   "targets": [
-    "ncbi_mesh:C010737"
-   ],
-   "target_names": [
-    "4-oxime uridine"
-   ],
-   "n_a_papers_total": 37,
-   "n_prior_outside_a": 155
-  },
-  {
-   "tag": "auto_pasc_D017392",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-06-07",
-   "targets": [
-    "ncbi_mesh:D017392"
-   ],
-   "target_names": [
-    "Thiobarbituric Acid Reactive Substances"
-   ],
-   "n_a_papers_total": 37,
-   "n_prior_outside_a": 193
-  },
-  {
-   "tag": "auto_pasc_D008985",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-01-08",
-   "targets": [
-    "ncbi_mesh:D008985"
-   ],
-   "target_names": [
-    "Monensin"
+    "Phosphoproteins"
    ],
    "n_a_papers_total": 36,
-   "n_prior_outside_a": 180
+   "n_prior_outside_a": 445
   },
   {
-   "tag": "auto_pasc_C009900",
+   "tag": "auto_pasc_D053583",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-09-26",
+   "disclosure": "2021-06-28",
    "targets": [
-    "ncbi_mesh:C009900"
+    "ncbi_mesh:D053583"
    ],
    "target_names": [
-    "lipoteichoic acid"
+    "Interleukin-1beta"
    ],
    "n_a_papers_total": 35,
-   "n_prior_outside_a": 223
+   "n_prior_outside_a": 290
   },
   {
-   "tag": "auto_pasc_D004872",
+   "tag": "auto_pasc_D000071199",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-06-26",
+   "disclosure": "2021-04-16",
    "targets": [
-    "ncbi_mesh:D004872"
+    "ncbi_mesh:D000071199"
    ],
    "target_names": [
-    "Ergocalciferols"
-   ],
-   "n_a_papers_total": 35,
-   "n_prior_outside_a": 205
-  },
-  {
-   "tag": "auto_pasc_D001393",
-   "a": "pasc",
-   "kind": "treatment",
-   "auto": true,
-   "disclosure": "2021-04-06",
-   "targets": [
-    "ncbi_mesh:D001393"
-   ],
-   "target_names": [
-    "Azoles"
+    "NLR Family, Pyrin Domain-Containing 3 Protein"
    ],
    "n_a_papers_total": 34,
-   "n_prior_outside_a": 203
+   "n_prior_outside_a": 109
   },
   {
-   "tag": "auto_pasc_C000656640",
+   "tag": "auto_pasc_D000956",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-11-29",
+   "disclosure": "2021-06-02",
    "targets": [
-    "ncbi_mesh:C000656640"
+    "ncbi_mesh:D000956"
    ],
    "target_names": [
-    "GC376"
+    "Antigens, Viral"
    ],
-   "n_a_papers_total": 33,
-   "n_prior_outside_a": 201
+   "n_a_papers_total": 34,
+   "n_prior_outside_a": 1330
   },
   {
    "tag": "auto_pasc_D000086782",
@@ -887,19 +272,334 @@
    "n_prior_outside_a": 628
   },
   {
-   "tag": "auto_pasc_D013095",
+   "tag": "auto_pasc_D000935",
    "a": "pasc",
    "kind": "treatment",
    "auto": true,
-   "disclosure": "2021-06-21",
+   "disclosure": "2021-01-01",
    "targets": [
-    "ncbi_mesh:D013095"
+    "ncbi_mesh:D000935"
    ],
    "target_names": [
-    "Spermidine"
+    "Antifungal Agents"
    ],
-   "n_a_papers_total": 33,
-   "n_prior_outside_a": 122
+   "n_a_papers_total": 32,
+   "n_prior_outside_a": 111
+  },
+  {
+   "tag": "auto_pasc_D000928",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-06-01",
+   "targets": [
+    "ncbi_mesh:D000928"
+   ],
+   "target_names": [
+    "Antidepressive Agents"
+   ],
+   "n_a_papers_total": 31,
+   "n_prior_outside_a": 629
+  },
+  {
+   "tag": "auto_pasc_D005947",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-01-21",
+   "targets": [
+    "ncbi_mesh:D005947"
+   ],
+   "target_names": [
+    "Glucose"
+   ],
+   "n_a_papers_total": 30,
+   "n_prior_outside_a": 152
+  },
+  {
+   "tag": "auto_pasc_D006442",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-01-25",
+   "targets": [
+    "ncbi_mesh:D006442"
+   ],
+   "target_names": [
+    "Glycated Hemoglobin"
+   ],
+   "n_a_papers_total": 30,
+   "n_prior_outside_a": 123
+  },
+  {
+   "tag": "auto_pasc_D008070",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2022-03-28",
+   "targets": [
+    "ncbi_mesh:D008070"
+   ],
+   "target_names": [
+    "Lipopolysaccharides"
+   ],
+   "n_a_papers_total": 29,
+   "n_prior_outside_a": 557
+  },
+  {
+   "tag": "auto_pasc_D001798",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-12-10",
+   "targets": [
+    "ncbi_mesh:D001798"
+   ],
+   "target_names": [
+    "Blood Proteins"
+   ],
+   "n_a_papers_total": 28,
+   "n_prior_outside_a": 234
+  },
+  {
+   "tag": "auto_pasc_D005340",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-06-01",
+   "targets": [
+    "ncbi_mesh:D005340"
+   ],
+   "target_names": [
+    "Fibrinogen"
+   ],
+   "n_a_papers_total": 28,
+   "n_prior_outside_a": 141
+  },
+  {
+   "tag": "auto_pasc_D000090983",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-07-20",
+   "targets": [
+    "ncbi_mesh:D000090983"
+   ],
+   "target_names": [
+    "2019-nCoV Vaccine mRNA-1273"
+   ],
+   "n_a_papers_total": 27,
+   "n_prior_outside_a": 109
+  },
+  {
+   "tag": "auto_pasc_D000090985",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-05-25",
+   "targets": [
+    "ncbi_mesh:D000090985"
+   ],
+   "target_names": [
+    "ChAdOx1 nCoV-19"
+   ],
+   "n_a_papers_total": 27,
+   "n_prior_outside_a": 62
+  },
+  {
+   "tag": "auto_pasc_D003562",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2022-07-02",
+   "targets": [
+    "ncbi_mesh:D003562"
+   ],
+   "target_names": [
+    "Cytidine"
+   ],
+   "n_a_papers_total": 27,
+   "n_prior_outside_a": 94
+  },
+  {
+   "tag": "auto_pasc_D006898",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2022-07-02",
+   "targets": [
+    "ncbi_mesh:D006898"
+   ],
+   "target_names": [
+    "Hydroxylamines"
+   ],
+   "n_a_papers_total": 27,
+   "n_prior_outside_a": 76
+  },
+  {
+   "tag": "auto_pasc_D008055",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2022-01-01",
+   "targets": [
+    "ncbi_mesh:D008055"
+   ],
+   "target_names": [
+    "Lipids"
+   ],
+   "n_a_papers_total": 27,
+   "n_prior_outside_a": 339
+  },
+  {
+   "tag": "auto_pasc_D000577",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-02-23",
+   "targets": [
+    "ncbi_mesh:D000577"
+   ],
+   "target_names": [
+    "Amides"
+   ],
+   "n_a_papers_total": 26,
+   "n_prior_outside_a": 230
+  },
+  {
+   "tag": "auto_pasc_D012313",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-02-18",
+   "targets": [
+    "ncbi_mesh:D012313"
+   ],
+   "target_names": [
+    "RNA"
+   ],
+   "n_a_papers_total": 26,
+   "n_prior_outside_a": 249
+  },
+  {
+   "tag": "auto_pasc_D016753",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-03-31",
+   "targets": [
+    "ncbi_mesh:D016753"
+   ],
+   "target_names": [
+    "Interleukin-10"
+   ],
+   "n_a_papers_total": 26,
+   "n_prior_outside_a": 565
+  },
+  {
+   "tag": "auto_pasc_D042461",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-04-13",
+   "targets": [
+    "ncbi_mesh:D042461"
+   ],
+   "target_names": [
+    "Vascular Endothelial Growth Factor A"
+   ],
+   "n_a_papers_total": 26,
+   "n_prior_outside_a": 101
+  },
+  {
+   "tag": "auto_pasc_D002118",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2022-08-09",
+   "targets": [
+    "ncbi_mesh:D002118"
+   ],
+   "target_names": [
+    "Calcium"
+   ],
+   "n_a_papers_total": 25,
+   "n_prior_outside_a": 354
+  },
+  {
+   "tag": "auto_pasc_D003165",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2022-02-17",
+   "targets": [
+    "ncbi_mesh:D003165"
+   ],
+   "target_names": [
+    "Complement System Proteins"
+   ],
+   "n_a_papers_total": 25,
+   "n_prior_outside_a": 327
+  },
+  {
+   "tag": "auto_pasc_D011480",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-04-02",
+   "targets": [
+    "ncbi_mesh:D011480"
+   ],
+   "target_names": [
+    "Protease Inhibitors"
+   ],
+   "n_a_papers_total": 25,
+   "n_prior_outside_a": 492
+  },
+  {
+   "tag": "auto_pasc_D015164",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-10-29",
+   "targets": [
+    "ncbi_mesh:D015164"
+   ],
+   "target_names": [
+    "Vaccines, Inactivated"
+   ],
+   "n_a_papers_total": 25,
+   "n_prior_outside_a": 308
+  },
+  {
+   "tag": "auto_pasc_D016328",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-08-14",
+   "targets": [
+    "ncbi_mesh:D016328"
+   ],
+   "target_names": [
+    "NF-kappa B"
+   ],
+   "n_a_papers_total": 25,
+   "n_prior_outside_a": 323
+  },
+  {
+   "tag": "auto_pasc_D016875",
+   "a": "pasc",
+   "kind": "treatment",
+   "auto": true,
+   "disclosure": "2021-02-13",
+   "targets": [
+    "ncbi_mesh:D016875"
+   ],
+   "target_names": [
+    "tau Proteins"
+   ],
+   "n_a_papers_total": 25,
+   "n_prior_outside_a": 84
   }
  ]
 }

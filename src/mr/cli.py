@@ -197,12 +197,13 @@ def backtest(
 
 @app.command("auto-gold")
 def auto_gold(condition: str = "pasc", kind: str = "treatment", min_papers: int = 5, first_after: str = "2021-01-01",
-              min_prior: int = 20, limit: int = 200, out_path: str = typer.Option(None, "--out")):
+              min_prior: int = 20, limit: int = 200, source: str = typer.Option("mesh", help="mesh | pubtator | pubtator_full"),
+              out_path: str = typer.Option(None, "--out")):
     """Generate an emerging-link gold file: entities first co-mentioned with a condition after a date."""
     from mr import autogold
 
     con = db.connect()
-    entries = autogold.emerging_links(con, condition, kind, min_papers, first_after, min_prior)[:limit]
+    entries = autogold.emerging_links(con, condition, kind, min_papers, first_after, min_prior, source)[:limit]
     path = config.ROOT / (out_path or f"gold/auto_{condition}_{kind}.json")
     autogold.write(entries, path)
     out.print(f"{len(entries)} entries -> {path}")
