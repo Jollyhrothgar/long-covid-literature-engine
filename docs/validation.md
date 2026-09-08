@@ -121,6 +121,40 @@ second check that the machinery works at all:
   ordered (s, o, date, doc); with them each method call takes 3 to 8 seconds
   on either graph, so a full run is minutes rather than hours.
 
+### First full scoreboards (2026-09-07, first-link anchor, 11 representable entries)
+
+| Graph, method | 6 months lead: median rank | hits@50 | hits@200 | 12 months lead: median rank | hits@200 |
+|---|---|---|---|---|---|
+| MeSH, popularity | 132 | 2 | 8 | 134 | 7 |
+| MeSH, ABC count | 3005 | 2 | 3 | absent for most | 1 |
+| MeSH, degree-weighted paths | 3987 | 1 | 2 | absent for most | 0 |
+| PubTator relations, popularity | 1616 | 0 | 2 | 1603 | 2 |
+| PubTator relations, ABC count | 975 | 0 | 1 | 1084 | 1 |
+| PubTator relations, degree-weighted paths | 830 | 2 (both top 10) | 2 | 3125 | 0 |
+
+Reports: `reports/backtest_mesh_firstlink.md`, `reports/backtest_global_firstlink.md`.
+
+What this says:
+
+- **Popularity on curated MeSH headings is the bar.** Landmark long COVID
+  findings tend to involve concepts that are already prominent across
+  medicine (T cells, mitochondria, complement, autoantibodies), so "what is
+  popular and not yet linked to PASC" is a strong predictor. Any method that
+  cannot beat a median rank of about 130 on the MeSH vocabulary is not
+  adding information.
+- **Path methods from PASC's own literature cannot look back more than 6 to
+  12 months**, because before 2020 there is no PASC literature to draw
+  intermediates from. Their scores fall to "absent" at 12 months and beyond.
+  The only route to longer lead times is transferring intermediates from
+  sister conditions (ME/CFS, POTS, fibromyalgia, acute COVID), which is
+  method 1 in `docs/discovery-design.md` and the next thing to build.
+- **The relation graph's one real signal** is the degree-weighted path
+  method putting the SARS-CoV-2 spike gene in the top 10 for both spike
+  entries at 6 months lead. That is a gene-level signal MeSH cannot express,
+  so the two graphs are complementary rather than redundant.
+- **Memory.** Backtests peak at 2 to 5 GB; on this 24 GB machine they must
+  not overlap with the personal-feed ingest, which holds a 12 GB model.
+
 ## 6. Output
 
 A single Markdown report per run: table of methods by lead time, MRR, and
