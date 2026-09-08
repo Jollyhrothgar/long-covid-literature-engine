@@ -68,7 +68,10 @@ uv run mr novelty --run <id>                       # corpus mentions + ClinicalT
 uv run mr sql "SELECT rank, name, status FROM hypotheses WHERE run_id=<id> AND status='novel'"
 ```
 
-Candidates are unreviewed: the hypothesis loop (generation, critique, triage) operates on these rows next.
+Then, in Claude Code: `/hypothesize <id>` writes a structured, PMID-cited hypothesis from the dossier
+(`uv run mr show --hyp <id>`) and stores it; `/critique <id>` attacks it and stores a verdict;
+`uv run mr queue` lists candidates awaiting review. Gold sets: `gold/pasc_discoveries.json` (landmarks),
+`gold/auto_*.json` (emerging MeSH links), `gold/trials_pasc_treatment.json` (drugs chosen for PASC trials).
 
 ## Tests
 

@@ -239,8 +239,15 @@ first to beat plain popularity and to give lead times beyond a year),
 predicate-aware paths, and mechanism-matched treatment transfer. Phase 4
 started: `mr discover` writes ranked candidates with evidence trails to the
 `hypotheses` table and `mr novelty` classifies them by corpus mentions and
-ClinicalTrials.gov. Not started: LLM generation and critique skills,
-link prediction, triage UI.
+ClinicalTrials.gov. The generation and critique steps exist as
+Claude Code skills (`.claude/skills/hypothesize`, `.claude/skills/critique`)
+over `mr show`, `mr review` and `mr queue`; first end-to-end example is
+hypothesis #337 (fenofibrate for PASC): the engine proposed it via a
+fibrinogen path, the dossier surfaced a January 2026 paper that had already
+proposed it for GI sequelae with animal data, and the critic's verdict was
+"plausible, but a trial-gap flag rather than a novel mechanism". That is the
+expected shape of most early output. Not started: link prediction, triage
+UI, weekly refresh.
 
 ## 8. Honest caveats
 
