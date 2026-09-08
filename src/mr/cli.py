@@ -204,10 +204,22 @@ def backtest(
 def auto_gold(condition: str = "pasc", kind: str = "treatment", min_papers: int = 5, first_after: str = "2021-01-01",
               min_prior: int = 20, limit: int = 200, source: str = typer.Option("mesh", help="mesh | pubtator | pubtator_full"),
               out_path: str = typer.Option(None, "--out")):
-    """Generate an emerging-link gold file: entities first co-mentioned with a condition after a date."""
+    """Generate an emerging-link gold file: entities first co-mentioned with a condition after a date.
+    With --source trials: drugs chosen for ClinicalTrials.gov trials in the condition, dated by first trial start."""
     from mr import autogold
 
     con = db.connect()
+    if source == "trials":
+        from mr import trials_gold
+
+        entries, unmapped = trials_gold.build(con, condition, first_after)
+        path = config.ROOT / (out_path or f"gold/trials_{condition}_treatment.json")
+        autogold.write(entries, path)
+        out.print(f"{len(entries)} drugs with trials -> {path}; {len(unmapped)} intervention names unmapped")
+        for e in entries[:20]:
+            out.print(f"  {e['disclosure']}  {e['target_names'][0]:40s} trials={e['n_trials']}")
+        out.print("unmapped sample: " + "; ".join(sorted(set(unmapped))[:25]))
+        return
     entries = autogold.emerging_links(con, condition, kind, min_papers, first_after, min_prior, source)[:limit]
     path = config.ROOT / (out_path or f"gold/auto_{condition}_{kind}.json")
     autogold.write(entries, path)
