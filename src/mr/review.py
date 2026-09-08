@@ -34,7 +34,7 @@ def dossier(con, hyp_id: int) -> dict:
     dbn, dbid = h["entity_ref"].split(":", 1)
     ids = [r[0] for r in con.execute("SELECT id FROM entities WHERE db=? AND db_id=?", (dbn, dbid))]
     ph = ",".join("?" * len(ids)) if ids else "NULL"
-    about = con.execute(f"""SELECT p.pmid, p.pub_date, p.title FROM papers p JOIN paper_entities pe ON pe.paper_id = p.id
+    about = con.execute(f"""SELECT DISTINCT p.pmid, p.pub_date, p.title FROM papers p JOIN paper_entities pe ON pe.paper_id = p.id
                             JOIN paper_conditions pc ON pc.paper_id = p.id
                             WHERE pc.condition_key=? AND pe.entity_id IN ({ph}) AND pe.source IN ('pubtator','mesh') AND p.pmid IS NOT NULL
                             ORDER BY p.pub_date DESC LIMIT 8""", (h["condition_key"], *ids)).fetchall() if ids else []
