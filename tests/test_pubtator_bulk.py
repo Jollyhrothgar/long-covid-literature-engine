@@ -122,3 +122,34 @@ def test_semantic_last_hop_filters_associate_edges(tmp_path, monkeypatch):
     sem = {r for r, _ in REGISTRY["abc_sem_transfer_global"](con, set(), "2020-01-01", "mechanism", condition_key="pasc")}
     assert {"ncbi_mesh:DC1", "ncbi_mesh:DC2"} <= plain
     assert "ncbi_mesh:DC1" in sem and "ncbi_mesh:DC2" not in sem
+
+
+def test_treat_transfer_prefers_mechanism_matched_sister_drug(tmp_path, monkeypatch):
+    """Two drugs treat sister condition S. Only D1 also acts on gene X that A's literature implicates."""
+    from mr import db
+    from mr.methods import REGISTRY
+    from mr.methods import graph_methods as gm
+
+    monkeypatch.setattr(pb, "GLOBAL_DB", tmp_path / "g.sqlite")
+    monkeypatch.setitem(gm.SISTERS, "pasc", ["mecfs"])
+    gz = tmp_path / "rel.gz"
+    with gzip.open(gz, "wt") as f:
+        for pmid in (10, 11):
+            f.write(f"{pmid}\tassociate\tGene|100\tDisease|MESH:DA\n")        # A implicates gene X
+        for pmid in (20, 21, 22):
+            f.write(f"{pmid}\ttreat\tChemical|MESH:D1\tDisease|MESH:DS\n")    # D1 treats sister
+            f.write(f"{pmid}\ttreat\tChemical|MESH:D2\tDisease|MESH:DS\n")    # D2 treats sister
+        f.write("30\tinhibit\tChemical|MESH:D1\tGene|100\n")                  # D1 acts on X
+        f.write("31\tinhibit\tChemical|MESH:D1\tGene|100\n")
+    g = pb.connect()
+    pb.load_relations(g, gz)
+    g.executemany("INSERT INTO pmid_dates VALUES (?,?,1)", [(p, "2019-01-01") for p in (10, 11, 20, 21, 22, 30, 31)])
+    g.commit()
+    pb.build_dated(g)
+    con = db.connect(tmp_path / "m.sqlite")
+    db.init(con)
+    con.execute("UPDATE conditions SET mesh_id='DA', min_date=NULL WHERE key='pasc'")
+    con.execute("UPDATE conditions SET mesh_id='DS' WHERE key='mecfs'")
+    ranked = REGISTRY["treat_transfer_global"](con, set(), "2020-01-01", "treatment", condition_key="pasc")
+    assert [r for r, _ in ranked] == ["ncbi_mesh:D1", "ncbi_mesh:D2"]
+    assert ranked[0][1] > ranked[1][1]
