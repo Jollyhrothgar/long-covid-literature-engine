@@ -3,8 +3,10 @@ from mr import novelty as N
 
 def test_classify():
     assert N.classify({"abstract": 0, "fulltext": 0, "mesh": 0}, None) == "novel"
+    assert N.classify({"abstract": 0, "fulltext": 2, "mesh": 0}, None) == "novel"
     assert N.classify({"abstract": 0, "fulltext": 3, "mesh": 0}, 0) == "proposed"
-    assert N.classify({"abstract": 5, "fulltext": 8, "mesh": 1}, None) == "established"
+    assert N.classify({"abstract": 1, "fulltext": 0, "mesh": 0}, 0) == "proposed"
+    assert N.classify({"abstract": 4, "fulltext": 40, "mesh": 1}, None) == "established"
     assert N.classify({"abstract": 0, "fulltext": 0, "mesh": 0}, 2) == "in_trial"
 
 

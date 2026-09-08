@@ -4,17 +4,18 @@ Absence from the relation graph is not novelty. For each candidate we count, in 
   - PASC papers mentioning it in title/abstract (PubTator, source 'pubtator') and in full text ('pubtator_full'),
   - PASC papers indexed with it as a MeSH heading,
 and query ClinicalTrials.gov for trials of the drug in the condition. Status:
-  novel        no PASC mention anywhere, no trial
-  proposed     mentioned in PASC full text or abstracts (< ESTABLISHED_MIN papers), no trial
   in_trial     at least one registered trial for the condition
-  established  ESTABLISHED_MIN+ PASC papers mention it
+  established  ESTABLISHED_MIN+ PASC papers are *about* it (title/abstract or MeSH heading)
+  proposed     some PASC paper is about it, or it is named in FULLTEXT_MIN+ PASC full texts
+  novel        otherwise (at most a couple of passing full-text mentions)
 """
 
 import json
 
 from mr import config, db, http
 
-ESTABLISHED_MIN = 10
+ESTABLISHED_MIN = 5   # papers about the drug (abstract-level or MeSH)
+FULLTEXT_MIN = 3      # passing full-text mentions needed to count as 'proposed'
 CT_URL = "https://clinicaltrials.gov/api/v2/studies"
 CT_TERMS = {"pasc": "long COVID OR post-acute COVID OR PASC OR post-COVID condition", "mecfs": "chronic fatigue syndrome OR myalgic encephalomyelitis"}
 
@@ -48,10 +49,10 @@ def trials(condition_key: str, drug_name: str) -> int | None:
 def classify(m: dict, n_trials: int | None) -> str:
     if n_trials:
         return "in_trial"
-    total = m["abstract"] + m["fulltext"] + m["mesh"]
-    if total >= ESTABLISHED_MIN:
+    about = m["abstract"] + m["mesh"]
+    if about >= ESTABLISHED_MIN:
         return "established"
-    if total > 0:
+    if about > 0 or m["fulltext"] >= FULLTEXT_MIN:
         return "proposed"
     return "novel"
 
@@ -77,9 +78,9 @@ def run(con, run_id: int, check_trials: bool = True, progress=None) -> dict:
 def to_markdown(con, run_id: int) -> str:
     r = con.execute("SELECT condition_key, kind, method, cutoff FROM discover_runs WHERE id=?", (run_id,)).fetchone()
     lines = [f"# Novelty-checked candidates: {r[0]} / {r[1]} / {r[2]} @ {r[3]} (run #{run_id})", "",
-             "novel = no PASC mention in the local corpus and no registered trial; proposed = mentioned in PASC papers "
-             f"(fewer than {ESTABLISHED_MIN}); in_trial = ClinicalTrials.gov lists a trial for the condition; "
-             f"established = {ESTABLISHED_MIN}+ PASC papers mention it. Corpus counts: title/abstract, full text, MeSH heading.", "",
+             f"in_trial = ClinicalTrials.gov lists a trial for the condition; established = {ESTABLISHED_MIN}+ PASC papers are about it "
+             f"(title/abstract or MeSH); proposed = some PASC paper is about it or {FULLTEXT_MIN}+ full texts name it; "
+             "novel = at most passing full-text mentions. Corpus counts: title/abstract, full text, MeSH heading.", "",
              "| rank | candidate | status | PASC mentions (abs / full / mesh) | trials | via |", "|---|---|---|---|---|---|"]
     for row in con.execute("SELECT rank, name, entity_ref, status, notes, evidence FROM hypotheses WHERE run_id=? ORDER BY rank", (run_id,)):
         n = json.loads(row[4] or "{}")
