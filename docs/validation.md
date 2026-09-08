@@ -155,6 +155,37 @@ What this says:
 - **Memory.** Backtests peak at 2 to 5 GB; on this 24 GB machine they must
   not overlap with the personal-feed ingest, which holds a 12 GB model.
 
+### Sister-condition transfer (2026-09-07 evening, same anchor, 11 representable entries)
+
+Intermediates and popularity drawn from the sister literatures (ME/CFS, POTS,
+dysautonomia, MCAS, fibromyalgia, SFN, post-viral general, acute COVID, MIS-C
+for PASC), with "known" still PASC-only.
+
+| Graph, method | 6 m: median | hits@50 | hits@200 | 12 m: median | hits@200 | 36 m: median | hits@200 |
+|---|---|---|---|---|---|---|---|
+| MeSH, popularity-in-sisters | **77** | 3 | 7 | 128 | 7 | 130 | 7 |
+| MeSH, ABC via sisters | 177 | 2 | 6 | 331 | 4 | 314 | 4 |
+| MeSH, DWPC via sisters | 602 | 0 | 2 | 772 | 1 | 377 | 3 |
+| Relations, popularity-in-sisters | 193 | 3 | 6 | 202 | 5 | (2 in top 10) | 3 |
+| Relations, ABC via sisters | 738 | 0 | 2 | 540 | 2 | 521 | 3 |
+| Relations, DWPC via sisters | 406 | 2 (top 10) | 2 | 440 | 0 | 373 | 1 |
+
+Lead times reached (rank <= 50): GPCR autoantibodies 36 months (MeSH ABC via
+sisters), circulating spike and gut antigen persistence 36 months (MeSH
+popularity-in-sisters), immune profiling and serotonin 36 months (relation
+graph), microclots 12 months (relation graph popularity-in-sisters).
+Reports: `reports/backtest_mesh_transfer.md`, `reports/backtest_global_transfer.md`.
+
+Reading: transfer is the first thing that beats plain MeSH popularity (77 vs
+132 at 6 months) and the only thing that gives lead times beyond a year,
+because it lets a condition born in 2020 borrow decades of ME/CFS, POTS and
+fibromyalgia literature. The simplest transfer variant, "prominent in the
+sister literatures and not yet linked to PASC", is currently the best single
+method. The path-based variants add gene-level hits the MeSH vocabulary
+cannot express. The next methods to try should build on this pool:
+predicate-aware paths (treat/cause edges only), weighting sisters by
+phenotype similarity, and learned link prediction over the combined graph.
+
 ## 6. Output
 
 A single Markdown report per run: table of methods by lead time, MRR, and
