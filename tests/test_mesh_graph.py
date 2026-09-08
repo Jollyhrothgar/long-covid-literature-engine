@@ -58,3 +58,36 @@ def test_kth_date_ignores_single_outlier():
     assert G._kth_date(rows) == "2021-05-01"
     assert G._kth_date(rows[:1]) == "2007-04-20"
     assert G._kth_date([]) is None
+
+
+def test_transfer_finds_link_only_reachable_via_sister_literature(tmp_path, monkeypatch):
+    """A's own literature before cutoff is empty; sister condition papers mention X and X-C. Transfer must rank C."""
+    monkeypatch.setattr(G, "MESH_DB", tmp_path / "mg.sqlite")
+    monkeypatch.setattr(db.config, "DB_PATH", tmp_path / "m.sqlite")
+    con = db.connect(tmp_path / "m.sqlite")
+    db.init(con)
+    con.execute("UPDATE conditions SET min_date=NULL WHERE key='pasc'")
+    ex = db.entity_id(con, "chemical", "ncbi_mesh", "DX", "X")
+    ec = db.entity_id(con, "gene", "ncbi_mesh", "DC", "target")
+    ef = db.entity_id(con, "disease", "ncbi_mesh", "DF", "filler")
+
+    def paper(i, cond, ents, d):
+        pid, _ = db.upsert_paper(con, {"epmc_id": f"MED:{i}", "pub_date": d, "mesh_headings": "[]"})
+        if cond:
+            con.execute("INSERT INTO paper_conditions VALUES (?,?,?)", (pid, cond, "t"))
+        for e in ents:
+            con.execute("INSERT INTO paper_entities VALUES (?,?,?,?)", (pid, e, "mesh", 1))
+
+    for i in range(3):
+        paper(i, "mecfs", [ex, ef], "2015-01-01")       # sister literature knows X
+    for i in range(10, 14):
+        paper(i, None, [ex, ec], "2016-01-01")          # background links X to C
+    paper(30, "pasc", [ef, ec], "2021-06-01")           # PASC links C later
+    con.commit()
+    G.build_mesh_graph(con)
+    plain = REGISTRY["abc_mesh"](con, set(), "2020-06-01", "mechanism", condition_key="pasc")
+    assert plain == []  # no PASC literature yet, nothing to reason from
+    transfer = REGISTRY["abc_transfer_mesh"](con, set(), "2020-06-01", "mechanism", condition_key="pasc")
+    assert transfer and transfer[0][0] == "ncbi_mesh:DC"
+    pop_t = REGISTRY["popularity_transfer_mesh"](con, set(), "2020-06-01", "mechanism", condition_key="pasc")
+    assert "ncbi_mesh:DX" in [r for r, _ in pop_t]

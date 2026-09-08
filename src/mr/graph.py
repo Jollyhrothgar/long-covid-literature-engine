@@ -134,10 +134,13 @@ class GlobalGraph(Graph):
         self.con.execute("CREATE VIEW IF NOT EXISTS doc_dates AS SELECT pmid, CAST(julianday(pub_date) - 2440587.5 AS INTEGER) d FROM pmid_dates")
 
     def a_ids(self, main_con, condition_key):
-        row = main_con.execute("SELECT mesh_id FROM conditions WHERE key=?", (condition_key,)).fetchone()
-        if not row or not row[0]:
-            return []
-        return [r[0] for r in self.con.execute("SELECT id FROM gentities WHERE type='disease' AND db_id=?", (row[0],))]
+        keys = [condition_key] if isinstance(condition_key, str) else condition_key
+        ids = []
+        for k in keys:
+            row = main_con.execute("SELECT mesh_id FROM conditions WHERE key=?", (k,)).fetchone()
+            if row and row[0]:
+                ids += [r[0] for r in self.con.execute("SELECT id FROM gentities WHERE type='disease' AND db_id=?", (row[0],))]
+        return ids
 
     def types(self, ids):
         out = {}
@@ -193,10 +196,12 @@ class MeshGraph(Graph):
     def a_papers(self, condition_key: str, cutoff: str, floor: int = 0) -> list[int]:
         return [r[0] for r in self.con.execute("SELECT paper_id FROM paper_cond WHERE condition_key=? AND d >= ? AND d < ?", (condition_key, floor, days(cutoff)))]
 
-    def neighbours_of_condition(self, condition_key: str, cutoff: str, floor: int = 0) -> dict[int, int]:
+    def neighbours_of_condition(self, condition_key: str | list[str], cutoff: str, floor: int = 0) -> dict[int, int]:
+        keys = [condition_key] if isinstance(condition_key, str) else condition_key
         self.con.execute("DROP TABLE IF EXISTS temp.ap")
         self.con.execute("CREATE TEMP TABLE ap (paper_id INTEGER PRIMARY KEY)")
-        self.con.executemany("INSERT OR IGNORE INTO temp.ap VALUES (?)", [(p,) for p in self.a_papers(condition_key, cutoff, floor)])
+        for k in keys:
+            self.con.executemany("INSERT OR IGNORE INTO temp.ap VALUES (?)", [(p,) for p in self.a_papers(k, cutoff, floor)])
         q = """SELECT e, count(DISTINCT pmid) FROM (
                  SELECT s e, pmid FROM cooc JOIN temp.ap ON temp.ap.paper_id = cooc.pmid
                  UNION ALL SELECT o e, pmid FROM cooc JOIN temp.ap ON temp.ap.paper_id = cooc.pmid) GROUP BY e"""
