@@ -221,6 +221,45 @@ to biological trees (anatomy, diseases, chemicals, psychology, phenomena),
 check-tags are excluded, and headings present in more than 5% of documents
 are skipped. Backtests were rerun after the change (see below).
 
+### Trial-registry treatment gold (2026-09-08): the target that matches the question
+
+Gold: 50 drugs with a pharmacological action that were tested in a registered
+PASC trial (ClinicalTrials.gov), each dated by its first trial start;
+vaccines, placebos and vehicles excluded (`gold/trials_pasc_treatment.json`).
+Anchor = first trial start. "Known" = at least one PASC paper already linked
+the drug before the cutoff, in which case the method is right to exclude it.
+
+| Graph, method | 12 m: scored | known | median rank | hits@50 | hits@200 | 24 m: hits@200 | 36 m: hits@200 |
+|---|---|---|---|---|---|---|---|
+| MeSH, ABC via sisters | 25 | 25 | 153 | 4 | 13 | 15 | 14 |
+| MeSH, popularity-in-sisters | 25 | 25 | 156 | 3 | 14 | 12 | 16 |
+| MeSH, plain popularity | 25 | 25 | 155 | 1 | 15 | 13 | 15 |
+| Relations, popularity-in-sisters | 37 | 13 | **183** | **5** | **20** | 17 | 15 |
+| Relations, mechanism-matched treatment transfer | 37 | 13 | 522 | 3 | 9 | 8 | 6 |
+| Relations, DWPC via sisters | 37 | 13 | 764 | 1 | 6 | 4 | 3 |
+
+Reading:
+
+- **Half of the drugs trialled for PASC were already in the PASC literature a
+  year before their first trial** (25 of 50 on the curated-heading graph).
+  Trials follow papers; the engine's opportunity is the other half.
+- For that other half, the best method puts about one in seven in the top 50
+  and about half in the top 200 a year ahead of the trial. That is real but
+  modest lead, and it comes from prominence in sister literatures rather than
+  from mechanism paths.
+- The mechanism-matched treatment transfer ranks fewer trialled drugs highly.
+  That is partly by design: it prefers specific paths (TMPRSS2, NRF2, VDR)
+  over prominence, and trialists mostly pick prominent drugs. It should be
+  judged by the quality of its top candidates and by its trial-gap flags
+  (25 of its 150 candidates already in PASC trials), not by this scoreboard
+  alone.
+- Ivabradine, the canonical POTS-to-long-COVID transfer, was excluded as
+  "known" because one PASC paper mentioned it a year before its first trial.
+  Anchoring on trials therefore understates transfer methods for drugs that
+  clinicians adopted from sister conditions before the literature caught up.
+
+Reports: `reports/backtest_mesh_trials.md`, `reports/backtest_global_trials.md`.
+
 ## 6. Output
 
 A single Markdown report per run: table of methods by lead time, MRR, and
