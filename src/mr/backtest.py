@@ -86,9 +86,9 @@ def known_at(graph, con, condition_key: str, cutoff: str, targets: set[str]) -> 
     """Is any target already linked to A in this graph before the cutoff?"""
     if graph is None:
         return False
-    fl = graph.first_link(con, condition_key, targets)
-    # first_link is the k-th linking doc, so earlier linking docs exist at or before it: '<=' is the honest test
-    return bool(fl and fl <= cutoff)
+    # strict: any linking doc at or before the cutoff makes the target known (the methods exclude such entities)
+    fl = graph.first_link(con, condition_key, targets, k=1)
+    return bool(fl and fl < cutoff)
 
 
 def run(con, gold: list[dict], methods: list[str], offsets=DEFAULT_OFFSETS, only_tags: list[str] | None = None,

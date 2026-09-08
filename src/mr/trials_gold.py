@@ -50,12 +50,15 @@ def normalise(name: str) -> str:
     return re.sub(r"\s+", " ", n).strip().lower()
 
 
+NOT_TREATMENTS = re.compile(r"vaccine|placebo|saline|sodium chloride|\bwater\b|solution|standard of care|usual care|sham", re.I)
+
+
 def mesh_lookup(con) -> dict[str, str]:
-    """lowercased name or entry term -> UI, for descriptors with a pharmacological action or in the D tree."""
+    """lowercased name or entry term -> UI, for descriptors with a pharmacological action (real drugs, biologics,
+    supplements with known activity), excluding vaccines and vehicles."""
     idx: dict[str, str] = {}
     for ui, name, trees, entries, pa in con.execute("SELECT ui, name, tree_numbers, entry_terms, pharm_actions FROM mesh_descriptors"):
-        tr = json.loads(trees or "[]")
-        if not (pa or any(t.startswith("D") for t in tr)):
+        if not pa or NOT_TREATMENTS.search(name):
             continue
         idx.setdefault(name.lower(), ui)
         for e in json.loads(entries or "[]"):
@@ -73,7 +76,7 @@ def build(con, condition_key: str, first_after: str = "2020-06-01") -> tuple[lis
             continue
         start = t["start"] if len(t["start"]) == 10 else t["start"] + "-01"
         for name, typ in t["interventions"]:
-            if typ not in ("DRUG", "BIOLOGICAL", "DIETARY_SUPPLEMENT"):
+            if typ not in ("DRUG", "BIOLOGICAL", "DIETARY_SUPPLEMENT") or NOT_TREATMENTS.search(name or ""):
                 continue
             key = normalise(name)
             ui = idx.get(key)

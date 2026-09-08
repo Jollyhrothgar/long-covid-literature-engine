@@ -33,11 +33,11 @@ def _month(d: int) -> int:
     return dt.year * 12 + dt.month - 1
 
 
-def _kth_date(rows: list[tuple[int, int]]) -> str | None:
-    """rows: (doc, d) ascending by d; returns the FIRST_LINK_K-th date, or the last if fewer docs exist."""
+def _kth_date(rows: list[tuple[int, int]], k: int = FIRST_LINK_K) -> str | None:
+    """rows: (doc, d) ascending by d; returns the k-th date, or the last if fewer docs exist."""
     if not rows:
         return None
-    d = rows[min(FIRST_LINK_K, len(rows)) - 1][1]
+    d = rows[min(k, len(rows)) - 1][1]
     return date.fromordinal(date(1970, 1, 1).toordinal() + d).isoformat()
 
 
@@ -127,8 +127,8 @@ class Graph:
     def resolve_refs(self, refs: set[str]) -> list[int]:
         raise NotImplementedError
 
-    def first_link(self, main_con, condition_key: str, refs: set[str]) -> str | None:
-        """ISO date of the earliest doc linking condition A to any of the target refs, or None."""
+    def first_link(self, main_con, condition_key: str, refs: set[str], k: int = FIRST_LINK_K) -> str | None:
+        """ISO date of the k-th earliest doc linking condition A to any of the target refs (k=1: the very first), or None."""
         raise NotImplementedError
 
     def intermediate_ok(self, ids: list[int]) -> set[int]:
@@ -185,7 +185,7 @@ class GlobalGraph(Graph):
             ids += [r[0] for r in self.con.execute("SELECT id FROM gentities WHERE db_id=?", (dbid,))]
         return ids
 
-    def first_link(self, main_con, condition_key, refs):
+    def first_link(self, main_con, condition_key, refs, k=FIRST_LINK_K):
         a = self.a_ids(main_con, condition_key)
         t = self.resolve_refs(refs)
         if not a or not t:
@@ -194,8 +194,8 @@ class GlobalGraph(Graph):
         fl = min_days(main_con, condition_key)
         rows = self.con.execute(f"""SELECT DISTINCT pmid, d FROM (
               SELECT pmid, d FROM grel_dated WHERE s IN ({pa}) AND o IN ({pt}) AND d >= ?
-              UNION ALL SELECT pmid, d FROM grel_dated WHERE o IN ({pa}) AND s IN ({pt}) AND d >= ?) ORDER BY d LIMIT ?""", (*a, *t, fl, *a, *t, fl, FIRST_LINK_K)).fetchall()
-        return _kth_date(rows)
+              UNION ALL SELECT pmid, d FROM grel_dated WHERE o IN ({pa}) AND s IN ({pt}) AND d >= ?) ORDER BY d LIMIT ?""", (*a, *t, fl, *a, *t, fl, k)).fetchall()
+        return _kth_date(rows, k)
 
 
 class MeshGraph(Graph):
@@ -266,15 +266,15 @@ class MeshGraph(Graph):
             ids += [r[0] for r in self.con.execute("SELECT id FROM entities WHERE db=? AND db_id=?", (dbn, dbid))]
         return ids
 
-    def first_link(self, main_con, condition_key, refs):
+    def first_link(self, main_con, condition_key, refs, k=FIRST_LINK_K):
         t = self.resolve_refs(refs)
         if not t:
             return None
         pt = ",".join("?" * len(t))
         fl = min_days(main_con, condition_key)
         rows = self.con.execute(f"""SELECT DISTINCT c.pmid, c.d FROM cooc c JOIN paper_cond pc ON pc.paper_id = c.pmid AND pc.condition_key = ?
-                                    WHERE (c.s IN ({pt}) OR c.o IN ({pt})) AND c.d >= ? ORDER BY c.d LIMIT ?""", (condition_key, *t, *t, fl, FIRST_LINK_K)).fetchall()
-        return _kth_date(rows)
+                                    WHERE (c.s IN ({pt}) OR c.o IN ({pt})) AND c.d >= ? ORDER BY c.d LIMIT ?""", (condition_key, *t, *t, fl, k)).fetchall()
+        return _kth_date(rows, k)
 
 
 # MeSH trees whose headings can act as intermediates: anatomy, organisms below the check-tag level are
