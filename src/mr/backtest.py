@@ -87,7 +87,8 @@ def known_at(graph, con, condition_key: str, cutoff: str, targets: set[str]) -> 
     if graph is None:
         return False
     fl = graph.first_link(con, condition_key, targets)
-    return bool(fl and fl < cutoff)
+    # first_link is the k-th linking doc, so earlier linking docs exist at or before it: '<=' is the honest test
+    return bool(fl and fl <= cutoff)
 
 
 def run(con, gold: list[dict], methods: list[str], offsets=DEFAULT_OFFSETS, only_tags: list[str] | None = None,
