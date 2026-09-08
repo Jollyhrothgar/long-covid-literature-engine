@@ -60,6 +60,16 @@ uv run mr sql "SELECT ..."                            # read-only queries
 
 Reports land in `reports/` and in the `backtests` table.
 
+## Discover
+
+```bash
+uv run mr discover --condition pasc --kind treatment --method treat_transfer_global --top 150   # ranked candidates + evidence trails -> hypotheses table, reports/discover_*.md
+uv run mr novelty --run <id>                       # corpus mentions + ClinicalTrials.gov -> status novel/proposed/in_trial/established, reports/novelty_*.md
+uv run mr sql "SELECT rank, name, status FROM hypotheses WHERE run_id=<id> AND status='novel'"
+```
+
+Candidates are unreviewed: the hypothesis loop (generation, critique, triage) operates on these rows next.
+
 ## Tests
 
 ```bash

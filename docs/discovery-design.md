@@ -231,12 +231,16 @@ papers. Reading lists are a by-product, not a deliverable.
 The harness comes second, before any discovery method, so every method is
 built against a scoreboard from day one.
 
-Status 2026-09-07: Phases 0 to 2 built (corpus with context literatures,
-entity layers from PubTator3 and curated MeSH, two time-sliced graphs with
-covering indexes); Phase 3 in progress: ABC, degree-weighted path count and
-popularity baselines scored on both graphs (`docs/validation.md` section 5),
-sister-condition transfer implemented and queued for scoring. Not started:
-link prediction, trial-gap analysis, the hypothesis loop, triage UI.
+Status 2026-09-08: Phases 0 to 3 built. Corpus with context literatures;
+entity layers from PubTator3 (634k papers) and curated MeSH (441k); two
+time-sliced graphs with covering indexes; methods scored on both graphs
+(`docs/validation.md` section 5): baselines, sister-condition transfer (the
+first to beat plain popularity and to give lead times beyond a year),
+predicate-aware paths, and mechanism-matched treatment transfer. Phase 4
+started: `mr discover` writes ranked candidates with evidence trails to the
+`hypotheses` table and `mr novelty` classifies them by corpus mentions and
+ClinicalTrials.gov. Not started: LLM generation and critique skills,
+link prediction, triage UI.
 
 ## 8. Honest caveats
 
