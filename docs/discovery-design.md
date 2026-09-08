@@ -231,6 +231,13 @@ papers. Reading lists are a by-product, not a deliverable.
 The harness comes second, before any discovery method, so every method is
 built against a scoreboard from day one.
 
+Status 2026-09-07: Phases 0 to 2 built (corpus with context literatures,
+entity layers from PubTator3 and curated MeSH, two time-sliced graphs with
+covering indexes); Phase 3 in progress: ABC, degree-weighted path count and
+popularity baselines scored on both graphs (`docs/validation.md` section 5),
+sister-condition transfer implemented and queued for scoring. Not started:
+link prediction, trial-gap analysis, the hypothesis loop, triage UI.
+
 ## 8. Honest caveats
 
 - Drug repurposing for long COVID is already being mined by RECOVER-TLC,

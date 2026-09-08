@@ -7,8 +7,9 @@ preprints, proposes connections and treatments that the literature has not
 made, and scores each method by how far ahead of time it would have found
 known discoveries.
 
-Status: Phase 0 (substrate) and Phase 1 (backtest harness) built; corpus
-ingest in progress.
+Status: substrate, harness and evidence graphs built and scored with baseline
+methods; sister-condition transfer methods implemented. See
+`docs/validation.md` section 5 for the current scoreboard.
 
 ## Layout
 
@@ -51,6 +52,8 @@ All ingest commands are resumable and record runs in `ingest_runs`.
 ```bash
 uv run mr backtest                                   # random, popularity, abc on the local corpus
 uv run mr backtest -m abc_global -m popularity_global # same over the PubMed-wide graph
+uv run mr backtest -m dwpc_transfer_mesh              # intermediates borrowed from sister conditions
+uv run mr ingest mesh-graph                           # (re)build the MeSH co-occurrence graph after ingest changes
 uv run mr auto-gold --condition pasc --kind treatment # emerging-link gold from the corpus itself
 uv run mr sql "SELECT ..."                            # read-only queries
 ```
