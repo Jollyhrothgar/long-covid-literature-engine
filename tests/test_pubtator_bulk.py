@@ -92,3 +92,33 @@ def test_min_date_floor_ignores_pre_condition_links(tmp_path, monkeypatch):
     a = gg.a_ids(con, "pasc")
     assert gg.neighbours(a, "2021-01-01", G.min_days(con, "pasc")) == {}
     assert len(gg.neighbours(a, "2021-01-01")) == 1
+
+
+def test_semantic_last_hop_filters_associate_edges(tmp_path, monkeypatch):
+    """X-C1 via 'treat' and X-C2 via 'associate': the semantic variant must rank C1 and drop C2."""
+    from mr import db
+    from mr import graph as G
+    from mr.methods import REGISTRY
+
+    monkeypatch.setattr(pb, "GLOBAL_DB", tmp_path / "g.sqlite")
+    gz = tmp_path / "rel.gz"
+    with gzip.open(gz, "wt") as f:
+        for pmid in (10, 11):
+            f.write(f"{pmid}\tassociate\tDisease|MESH:DS\tDisease|MESH:DA\n")   # sister S linked to A? no: A's own literature has X
+            f.write(f"{pmid}\tassociate\tChemical|MESH:DX\tDisease|MESH:DA\n")
+        f.write("20\ttreat\tChemical|MESH:DX\tDisease|MESH:DC1\n")
+        f.write("21\ttreat\tChemical|MESH:DX\tDisease|MESH:DC1\n")
+        f.write("22\tassociate\tChemical|MESH:DX\tDisease|MESH:DC2\n")
+        f.write("23\tassociate\tChemical|MESH:DX\tDisease|MESH:DC2\n")
+    g = pb.connect()
+    pb.load_relations(g, gz)
+    g.executemany("INSERT INTO pmid_dates VALUES (?,?,1)", [(10, "2019-01-01"), (11, "2019-02-01"), (20, "2019-03-01"), (21, "2019-04-01"), (22, "2019-03-01"), (23, "2019-04-01")])
+    g.commit()
+    pb.build_dated(g)
+    con = db.connect(tmp_path / "m.sqlite")
+    db.init(con)
+    con.execute("UPDATE conditions SET mesh_id='DA', min_date=NULL WHERE key='pasc'")
+    plain = {r for r, _ in REGISTRY["abc_transfer_global"](con, set(), "2020-01-01", "mechanism", condition_key="pasc")}
+    sem = {r for r, _ in REGISTRY["abc_sem_transfer_global"](con, set(), "2020-01-01", "mechanism", condition_key="pasc")}
+    assert {"ncbi_mesh:DC1", "ncbi_mesh:DC2"} <= plain
+    assert "ncbi_mesh:DC1" in sem and "ncbi_mesh:DC2" not in sem

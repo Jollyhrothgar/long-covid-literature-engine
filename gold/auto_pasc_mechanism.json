@@ -1,0 +1,905 @@
+{
+ "_doc": "auto-generated emerging-link gold; see mr/autogold.py",
+ "entries": [
+  {
+   "tag": "auto_pasc_D009091",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D009091"
+   ],
+   "target_names": [
+    "Mucormycosis"
+   ],
+   "n_a_papers_total": 368,
+   "n_prior_outside_a": 106
+  },
+  {
+   "tag": "auto_pasc_3002",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-12",
+   "targets": [
+    "ncbi_gene:3002"
+   ],
+   "target_names": [
+    "GZMB"
+   ],
+   "n_a_papers_total": 218,
+   "n_prior_outside_a": 537
+  },
+  {
+   "tag": "auto_pasc_C580335",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-11",
+   "targets": [
+    "ncbi_mesh:C580335"
+   ],
+   "target_names": [
+    "Nonsyndromic Holoprosencephaly"
+   ],
+   "n_a_papers_total": 186,
+   "n_prior_outside_a": 663
+  },
+  {
+   "tag": "auto_pasc_939",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-03-01",
+   "targets": [
+    "ncbi_gene:939"
+   ],
+   "target_names": [
+    "CD27"
+   ],
+   "n_a_papers_total": 182,
+   "n_prior_outside_a": 643
+  },
+  {
+   "tag": "auto_pasc_340061",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-03",
+   "targets": [
+    "ncbi_gene:340061"
+   ],
+   "target_names": [
+    "STING1"
+   ],
+   "n_a_papers_total": 152,
+   "n_prior_outside_a": 320
+  },
+  {
+   "tag": "auto_pasc_59067",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_gene:59067"
+   ],
+   "target_names": [
+    "IL21"
+   ],
+   "n_a_papers_total": 146,
+   "n_prior_outside_a": 551
+  },
+  {
+   "tag": "auto_pasc_C000711968",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-05-28",
+   "targets": [
+    "ncbi_mesh:C000711968"
+   ],
+   "target_names": [
+    "etesevimab"
+   ],
+   "n_a_papers_total": 141,
+   "n_prior_outside_a": 121
+  },
+  {
+   "tag": "auto_pasc_D004412",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D004412"
+   ],
+   "target_names": [
+    "Dysmenorrhea"
+   ],
+   "n_a_papers_total": 139,
+   "n_prior_outside_a": 468
+  },
+  {
+   "tag": "auto_pasc_D010518",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-04-30",
+   "targets": [
+    "ncbi_mesh:D010518"
+   ],
+   "target_names": [
+    "Periodontitis"
+   ],
+   "n_a_papers_total": 126,
+   "n_prior_outside_a": 490
+  },
+  {
+   "tag": "auto_pasc_23411",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-15",
+   "targets": [
+    "ncbi_gene:23411"
+   ],
+   "target_names": [
+    "SIRT1"
+   ],
+   "n_a_papers_total": 126,
+   "n_prior_outside_a": 225
+  },
+  {
+   "tag": "auto_pasc_3162",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-06-17",
+   "targets": [
+    "ncbi_gene:3162"
+   ],
+   "target_names": [
+    "HMOX1"
+   ],
+   "n_a_papers_total": 118,
+   "n_prior_outside_a": 398
+  },
+  {
+   "tag": "auto_pasc_3454",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_gene:3454"
+   ],
+   "target_names": [
+    "IFNAR1"
+   ],
+   "n_a_papers_total": 117,
+   "n_prior_outside_a": 581
+  },
+  {
+   "tag": "auto_pasc_D019587",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-21",
+   "targets": [
+    "ncbi_mesh:D019587"
+   ],
+   "target_names": [
+    "Dietary Supplements"
+   ],
+   "n_a_papers_total": 115,
+   "n_prior_outside_a": 602
+  },
+  {
+   "tag": "auto_pasc_199",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-16",
+   "targets": [
+    "ncbi_gene:199"
+   ],
+   "target_names": [
+    "AIF1"
+   ],
+   "n_a_papers_total": 114,
+   "n_prior_outside_a": 191
+  },
+  {
+   "tag": "auto_pasc_5970",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-14",
+   "targets": [
+    "ncbi_gene:5970"
+   ],
+   "target_names": [
+    "RELA"
+   ],
+   "n_a_papers_total": 114,
+   "n_prior_outside_a": 454
+  },
+  {
+   "tag": "auto_pasc_C537575",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-05-04",
+   "targets": [
+    "ncbi_mesh:C537575"
+   ],
+   "target_names": [
+    "Michelin tire baby syndrome"
+   ],
+   "n_a_papers_total": 114,
+   "n_prior_outside_a": 334
+  },
+  {
+   "tag": "auto_pasc_282618",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-13",
+   "targets": [
+    "ncbi_gene:282618"
+   ],
+   "target_names": [
+    "IFNL1"
+   ],
+   "n_a_papers_total": 113,
+   "n_prior_outside_a": 172
+  },
+  {
+   "tag": "auto_pasc_D000067251",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-04-20",
+   "targets": [
+    "ncbi_mesh:D000067251"
+   ],
+   "target_names": [
+    "Symptom Flare Up"
+   ],
+   "n_a_papers_total": 113,
+   "n_prior_outside_a": 399
+  },
+  {
+   "tag": "auto_pasc_D011183",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-18",
+   "targets": [
+    "ncbi_mesh:D011183"
+   ],
+   "target_names": [
+    "Postoperative Complications"
+   ],
+   "n_a_papers_total": 112,
+   "n_prior_outside_a": 1411
+  },
+  {
+   "tag": "auto_pasc_16171",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-07-13",
+   "targets": [
+    "ncbi_gene:16171"
+   ],
+   "target_names": [
+    "Il17a"
+   ],
+   "n_a_papers_total": 106,
+   "n_prior_outside_a": 1211
+  },
+  {
+   "tag": "auto_pasc_4938",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-05-28",
+   "targets": [
+    "ncbi_gene:4938"
+   ],
+   "target_names": [
+    "OAS1"
+   ],
+   "n_a_papers_total": 104,
+   "n_prior_outside_a": 233
+  },
+  {
+   "tag": "auto_pasc_3455",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-12",
+   "targets": [
+    "ncbi_gene:3455"
+   ],
+   "target_names": [
+    "IFNAR2"
+   ],
+   "n_a_papers_total": 104,
+   "n_prior_outside_a": 231
+  },
+  {
+   "tag": "auto_pasc_D013654",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-04-01",
+   "targets": [
+    "ncbi_mesh:D013654"
+   ],
+   "target_names": [
+    "Taurine"
+   ],
+   "n_a_papers_total": 103,
+   "n_prior_outside_a": 239
+  },
+  {
+   "tag": "auto_pasc_D004715",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-09-21",
+   "targets": [
+    "ncbi_mesh:D004715"
+   ],
+   "target_names": [
+    "Endometriosis"
+   ],
+   "n_a_papers_total": 102,
+   "n_prior_outside_a": 660
+  },
+  {
+   "tag": "auto_pasc_27087",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-04-13",
+   "targets": [
+    "ncbi_gene:27087"
+   ],
+   "target_names": [
+    "B3GAT1"
+   ],
+   "n_a_papers_total": 100,
+   "n_prior_outside_a": 291
+  },
+  {
+   "tag": "auto_pasc_C101425",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-19",
+   "targets": [
+    "ncbi_mesh:C101425"
+   ],
+   "target_names": [
+    "posaconazole"
+   ],
+   "n_a_papers_total": 100,
+   "n_prior_outside_a": 117
+  },
+  {
+   "tag": "auto_pasc_3687",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-16",
+   "targets": [
+    "ncbi_gene:3687"
+   ],
+   "target_names": [
+    "ITGAX"
+   ],
+   "n_a_papers_total": 98,
+   "n_prior_outside_a": 427
+  },
+  {
+   "tag": "auto_pasc_7297",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-16",
+   "targets": [
+    "ncbi_gene:7297"
+   ],
+   "target_names": [
+    "TYK2"
+   ],
+   "n_a_papers_total": 97,
+   "n_prior_outside_a": 308
+  },
+  {
+   "tag": "auto_pasc_D007736",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D007736"
+   ],
+   "target_names": [
+    "Kynurenic Acid"
+   ],
+   "n_a_papers_total": 96,
+   "n_prior_outside_a": 147
+  },
+  {
+   "tag": "auto_pasc_D010019",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D010019"
+   ],
+   "target_names": [
+    "Osteomyelitis"
+   ],
+   "n_a_papers_total": 95,
+   "n_prior_outside_a": 610
+  },
+  {
+   "tag": "auto_pasc_2908",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_gene:2908"
+   ],
+   "target_names": [
+    "NR3C1"
+   ],
+   "n_a_papers_total": 94,
+   "n_prior_outside_a": 366
+  },
+  {
+   "tag": "auto_pasc_D000072742",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-03",
+   "targets": [
+    "ncbi_mesh:D000072742"
+   ],
+   "target_names": [
+    "Invasive Fungal Infections"
+   ],
+   "n_a_papers_total": 94,
+   "n_prior_outside_a": 229
+  },
+  {
+   "tag": "auto_pasc_D009449",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-04-16",
+   "targets": [
+    "ncbi_mesh:D009449"
+   ],
+   "target_names": [
+    "Neurocirculatory Asthenia"
+   ],
+   "n_a_papers_total": 91,
+   "n_prior_outside_a": 195
+  },
+  {
+   "tag": "auto_pasc_335",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-05",
+   "targets": [
+    "ncbi_gene:335"
+   ],
+   "target_names": [
+    "APOA1"
+   ],
+   "n_a_papers_total": 90,
+   "n_prior_outside_a": 189
+  },
+  {
+   "tag": "auto_pasc_D010101",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-01",
+   "targets": [
+    "ncbi_mesh:D010101"
+   ],
+   "target_names": [
+    "Oxygen Consumption"
+   ],
+   "n_a_papers_total": 89,
+   "n_prior_outside_a": 269
+  },
+  {
+   "tag": "auto_pasc_3502",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-04",
+   "targets": [
+    "ncbi_gene:3502"
+   ],
+   "target_names": [
+    "IGHG3"
+   ],
+   "n_a_papers_total": 88,
+   "n_prior_outside_a": 359
+  },
+  {
+   "tag": "auto_pasc_D013755",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D013755"
+   ],
+   "target_names": [
+    "Tetradecanoylphorbol Acetate"
+   ],
+   "n_a_papers_total": 88,
+   "n_prior_outside_a": 433
+  },
+  {
+   "tag": "auto_pasc_1524",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-18",
+   "targets": [
+    "ncbi_gene:1524"
+   ],
+   "target_names": [
+    "CX3CR1"
+   ],
+   "n_a_papers_total": 88,
+   "n_prior_outside_a": 175
+  },
+  {
+   "tag": "auto_pasc_3929",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-06-10",
+   "targets": [
+    "ncbi_gene:3929"
+   ],
+   "target_names": [
+    "LBP"
+   ],
+   "n_a_papers_total": 85,
+   "n_prior_outside_a": 143
+  },
+  {
+   "tag": "auto_pasc_D013109",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-06-26",
+   "targets": [
+    "ncbi_mesh:D013109"
+   ],
+   "target_names": [
+    "Sphingomyelins"
+   ],
+   "n_a_papers_total": 85,
+   "n_prior_outside_a": 329
+  },
+  {
+   "tag": "auto_pasc_6773",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-16",
+   "targets": [
+    "ncbi_gene:6773"
+   ],
+   "target_names": [
+    "STAT2"
+   ],
+   "n_a_papers_total": 81,
+   "n_prior_outside_a": 424
+  },
+  {
+   "tag": "auto_pasc_D003699",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-16",
+   "targets": [
+    "ncbi_mesh:D003699"
+   ],
+   "target_names": [
+    "Hepatitis D"
+   ],
+   "n_a_papers_total": 80,
+   "n_prior_outside_a": 103
+  },
+  {
+   "tag": "auto_pasc_558",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-04-09",
+   "targets": [
+    "ncbi_gene:558"
+   ],
+   "target_names": [
+    "AXL"
+   ],
+   "n_a_papers_total": 77,
+   "n_prior_outside_a": 271
+  },
+  {
+   "tag": "auto_pasc_D055732",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-20",
+   "targets": [
+    "ncbi_mesh:D055732"
+   ],
+   "target_names": [
+    "Pulmonary Aspergillosis"
+   ],
+   "n_a_papers_total": 77,
+   "n_prior_outside_a": 155
+  },
+  {
+   "tag": "auto_pasc_D052256",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D052256"
+   ],
+   "target_names": [
+    "Tendinopathy"
+   ],
+   "n_a_papers_total": 76,
+   "n_prior_outside_a": 637
+  },
+  {
+   "tag": "auto_pasc_D010510",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-24",
+   "targets": [
+    "ncbi_mesh:D010510"
+   ],
+   "target_names": [
+    "Periodontal Diseases"
+   ],
+   "n_a_papers_total": 76,
+   "n_prior_outside_a": 370
+  },
+  {
+   "tag": "auto_pasc_C535530",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:C535530"
+   ],
+   "target_names": [
+    "Interferon gamma receptor 1 deficiency"
+   ],
+   "n_a_papers_total": 75,
+   "n_prior_outside_a": 136
+  },
+  {
+   "tag": "auto_pasc_D014802",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-20",
+   "targets": [
+    "ncbi_mesh:D014802"
+   ],
+   "target_names": [
+    "Vitamin A Deficiency"
+   ],
+   "n_a_papers_total": 75,
+   "n_prior_outside_a": 368
+  },
+  {
+   "tag": "auto_pasc_154",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-04-05",
+   "targets": [
+    "ncbi_gene:154"
+   ],
+   "target_names": [
+    "ADRB2"
+   ],
+   "n_a_papers_total": 74,
+   "n_prior_outside_a": 173
+  },
+  {
+   "tag": "auto_pasc_C116917",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:C116917"
+   ],
+   "target_names": [
+    "acylcarnitine"
+   ],
+   "n_a_papers_total": 74,
+   "n_prior_outside_a": 153
+  },
+  {
+   "tag": "auto_pasc_4792",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_gene:4792"
+   ],
+   "target_names": [
+    "NFKBIA"
+   ],
+   "n_a_papers_total": 74,
+   "n_prior_outside_a": 307
+  },
+  {
+   "tag": "auto_pasc_D001341",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-25",
+   "targets": [
+    "ncbi_mesh:D001341"
+   ],
+   "target_names": [
+    "Autonomic Nervous System"
+   ],
+   "n_a_papers_total": 74,
+   "n_prior_outside_a": 467
+  },
+  {
+   "tag": "auto_pasc_D008911",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D008911"
+   ],
+   "target_names": [
+    "Minocycline"
+   ],
+   "n_a_papers_total": 73,
+   "n_prior_outside_a": 514
+  },
+  {
+   "tag": "auto_pasc_43740576",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_gene:43740576"
+   ],
+   "target_names": [
+    "ORF10"
+   ],
+   "n_a_papers_total": 73,
+   "n_prior_outside_a": 188
+  },
+  {
+   "tag": "auto_pasc_D016202",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D016202"
+   ],
+   "target_names": [
+    "N-Methylaspartate"
+   ],
+   "n_a_papers_total": 73,
+   "n_prior_outside_a": 410
+  },
+  {
+   "tag": "auto_pasc_111654",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-27",
+   "targets": [
+    "ncbi_gene:111654"
+   ],
+   "target_names": [
+    "Ifna"
+   ],
+   "n_a_papers_total": 73,
+   "n_prior_outside_a": 516
+  },
+  {
+   "tag": "auto_pasc_115650",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-02-10",
+   "targets": [
+    "omim:115650"
+   ],
+   "target_names": [
+    "115650"
+   ],
+   "n_a_papers_total": 73,
+   "n_prior_outside_a": 191
+  },
+  {
+   "tag": "auto_pasc_9172",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-25",
+   "targets": [
+    "ncbi_gene:9172"
+   ],
+   "target_names": [
+    "MYOM2"
+   ],
+   "n_a_papers_total": 72,
+   "n_prior_outside_a": 443
+  },
+  {
+   "tag": "auto_pasc_252500",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-03-31",
+   "targets": [
+    "omim:252500"
+   ],
+   "target_names": [
+    "252500"
+   ],
+   "n_a_papers_total": 72,
+   "n_prior_outside_a": 284
+  },
+  {
+   "tag": "auto_pasc_D011141",
+   "a": "pasc",
+   "kind": "mechanism",
+   "auto": true,
+   "disclosure": "2021-01-01",
+   "targets": [
+    "ncbi_mesh:D011141"
+   ],
+   "target_names": [
+    "Polyuria"
+   ],
+   "n_a_papers_total": 71,
+   "n_prior_outside_a": 202
+  }
+ ]
+}

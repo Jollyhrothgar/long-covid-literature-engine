@@ -13,6 +13,10 @@ KIND_TYPES = {
 # where 'COVID-19' is the bridge from PASC papers to the acute literature, and let dwpc down-weight them instead.
 GENERIC_LIMIT = {"global": 0.005, "mesh": 1.0}
 
+# Predicate-aware last hop on the relation graph: only causal / therapeutic edges between the
+# intermediate and the candidate, not bare co-mention 'associate'.
+SEMANTIC_PREDS = ("treat", "cause", "prevent", "inhibit", "stimulate", "negative_correlate", "positive_correlate")
+
 # Sister-condition transfer: intermediates are drawn from these literatures as well as A's own, so that
 # a condition born in 2020 can borrow decades of ME/CFS, POTS and fibromyalgia evidence. 'known' stays A-only.
 SISTERS = {
@@ -67,8 +71,11 @@ def _rank(g: G.Graph, paths, known, a_ids, kind, score_fn):
     return out
 
 
-def make_methods(backend: str, factory, transfer: bool = False):
-    suffix = f"transfer_{backend}" if transfer else backend
+def make_methods(backend: str, factory, transfer: bool = False, semantic: bool = False):
+    suffix = f"{'sem_' if semantic else ''}{'transfer_' if transfer else ''}{backend}"
+
+    def _preds(g):
+        return g.pred_ids(SEMANTIC_PREDS) if semantic else ()
 
     @register(f"abc_{suffix}")
     def abc(con, a_papers, cutoff, kind, condition_key=None, max_intermediates=200, min_ax=2, **kw):
@@ -76,7 +83,7 @@ def make_methods(backend: str, factory, transfer: bool = False):
         a_ids, known, x_ids, deg = _setup(g, con, cutoff, condition_key, max_intermediates, min_ax, transfer)
         if not x_ids:
             return []
-        paths = g.paths(x_ids, cutoff)
+        paths = g.paths(x_ids, cutoff, preds=_preds(g))
         return _rank(g, paths, known, a_ids, kind, lambda c, agg: agg[0] * math.log1p(agg[1]))
 
     @register(f"dwpc_{suffix}")
@@ -86,13 +93,16 @@ def make_methods(backend: str, factory, transfer: bool = False):
         if not x_ids:
             return []
         xw = {x: 1.0 / (max(deg.get(x, 1), 1) ** damping) for x in x_ids}
-        paths = g.paths(x_ids, cutoff, xw)
+        paths = g.paths(x_ids, cutoff, xw, preds=_preds(g))
         cdeg = g.degrees(list(paths), int(cutoff[:4]))
 
         def score(c, agg):
             return agg[2] / (max(cdeg.get(c, 1), 1) ** damping)
 
         return _rank(g, paths, known, a_ids, kind, score)
+
+    if semantic:
+        return  # popularity has no last hop; only path methods get a semantic variant
 
     @register(f"popularity_{suffix}")
     def popularity(con, a_papers, cutoff, kind, condition_key=None, **kw):
@@ -126,3 +136,4 @@ make_methods("global", G.GlobalGraph)
 make_methods("mesh", G.MeshGraph)
 make_methods("global", G.GlobalGraph, transfer=True)
 make_methods("mesh", G.MeshGraph, transfer=True)
+make_methods("global", G.GlobalGraph, transfer=True, semantic=True)

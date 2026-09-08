@@ -86,17 +86,22 @@ class Graph:
     _xcache_size = 0
     XCACHE_MAX_TUPLES = 1_500_000  # ~100 MB; hub intermediates can hold 30k candidates each
 
-    def x_links(self, x: int, cutoff: str) -> list[tuple[int, int]]:
-        """[(c, n_docs)] for one intermediate before cutoff; cached per process so methods sharing a cutoff reuse it."""
-        key = (self.name, x, cutoff)
+    def pred_ids(self, names: tuple[str, ...]) -> tuple[int, ...]:
+        return ()
+
+    def x_links(self, x: int, cutoff: str, preds: tuple[int, ...] = ()) -> list[tuple[int, int]]:
+        """[(c, n_docs)] for one intermediate before cutoff, optionally restricted to predicate ids;
+        cached per process so methods sharing a cutoff reuse it."""
+        key = (self.name, x, cutoff, preds)
         hit = Graph._xcache.get(key)
         if hit is not None:
             return hit
         dc = days(cutoff)
+        pf = f" AND pred IN ({','.join('?' * len(preds))})" if preds else ""
         acc: dict[int, int] = {}
-        for c, n in self.con.execute(f"SELECT o, count(DISTINCT pmid) FROM {self.table} WHERE s=? AND d<? GROUP BY o", (x, dc)):
+        for c, n in self.con.execute(f"SELECT o, count(DISTINCT pmid) FROM {self.table} WHERE s=? AND d<?{pf} GROUP BY o", (x, dc, *preds)):
             acc[c] = acc.get(c, 0) + n
-        for c, n in self.con.execute(f"SELECT s, count(DISTINCT pmid) FROM {self.table} WHERE o=? AND d<? GROUP BY s", (x, dc)):
+        for c, n in self.con.execute(f"SELECT s, count(DISTINCT pmid) FROM {self.table} WHERE o=? AND d<?{pf} GROUP BY s", (x, dc, *preds)):
             acc[c] = acc.get(c, 0) + n
         rows = list(acc.items())
         if Graph._xcache_size + len(rows) > Graph.XCACHE_MAX_TUPLES:
@@ -106,14 +111,14 @@ class Graph:
         Graph._xcache_size += len(rows)
         return rows
 
-    def paths(self, x_ids: list[int], cutoff: str, xw: dict[int, float] | None = None) -> dict[int, tuple[int, int, float]]:
+    def paths(self, x_ids: list[int], cutoff: str, xw: dict[int, float] | None = None, preds: tuple[int, ...] = ()) -> dict[int, tuple[int, int, float]]:
         """c -> (n_x, sum_docs, weighted_sum) where weighted_sum = sum over x of xw[x] * log1p(n_docs).
         Aggregated incrementally so memory is three numbers per candidate, not a map per candidate."""
         import math
         out: dict[int, tuple[int, int, float]] = {}
         for x in x_ids:
             w = xw.get(x, 1.0) if xw else 1.0
-            for c, n in self.x_links(x, cutoff):
+            for c, n in self.x_links(x, cutoff, preds):
                 nx, sn, ws = out.get(c, (0, 0, 0.0))
                 out[c] = (nx + 1, sn + n, ws + w * math.log1p(n))
         return out
@@ -158,6 +163,10 @@ class GlobalGraph(Graph):
 
     def ref_of(self, t: tuple[str, str]) -> str:
         return f"{self._REF_DB.get(t[0], 'pubtator')}:{t[1]}"
+
+    def pred_ids(self, names):
+        rows = self.con.execute(f"SELECT id FROM gpredicates WHERE name IN ({','.join('?' * len(names))})", names).fetchall()
+        return tuple(r[0] for r in rows)
 
     def total_docs(self, cutoff):
         return self.con.execute("SELECT count(*) FROM pmid_dates WHERE pub_date < ?", (cutoff,)).fetchone()[0] or 1
