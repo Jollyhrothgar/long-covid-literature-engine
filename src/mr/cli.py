@@ -12,6 +12,8 @@ ingest_app = typer.Typer(help="Pull metadata into the local corpus", no_args_is_
 annotate_app = typer.Typer(help="Attach entities and relations to papers", no_args_is_help=True)
 app.add_typer(ingest_app, name="ingest")
 app.add_typer(annotate_app, name="annotate")
+index_app = typer.Typer(help="Passage index for question answering (chunks, BM25, embeddings)", no_args_is_help=True)
+app.add_typer(index_app, name="index")
 out = Console()
 
 CondOpt = typer.Option(None, "--condition", "-c", help="Condition key (repeatable)")
@@ -343,6 +345,64 @@ def stats():
     runs = con.execute("SELECT source, params, started, finished, n_seen, n_new FROM ingest_runs ORDER BY id DESC LIMIT 5").fetchall()
     if runs:
         out.print("recent runs:", *[dict(r) for r in runs], sep="\n  ")
+
+
+@index_app.command("build")
+def index_build(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt, body: bool = typer.Option(True, help="Chunk downloaded full text too")):
+    """Chunk in-scope papers into the passage index (abstracts, and full-text sections where downloaded)."""
+    from mr import index
+
+    con = index.connect()
+    stats = index.build(con, tier, condition, body, limit, progress=lambda i, n, st: out.print(f"  {i}/{n} {st}", end="\r"))
+    out.print(stats)
+    out.print(index.stats(con))
+
+
+@index_app.command("embed")
+def index_embed(kind: list[str] = typer.Option(["abstract", "body"], "--kind"), batch: int = 64, limit: int = LimitOpt):
+    """Embed unembedded chunks with the sentence-transformers model (Apple MPS if available). Resumable."""
+    from mr import index
+
+    con = index.connect()
+    n = index.embed(con, kinds=tuple(kind), batch=batch, limit=limit,
+                    progress=lambda n, dt: out.print(f"  {n} chunks {n / dt:.1f}/s", end="\r"))
+    out.print(f"\nembedded {n}")
+    out.print(index.stats(con))
+
+
+@index_app.command("stats")
+def index_stats():
+    """Passage index counts."""
+    from mr import index
+
+    out.print(index.stats(index.connect()))
+
+
+@index_app.command("eval")
+def index_eval(gold: str = "gold/qa_eval.json", k: int = 20, dense: bool = True, kind: list[str] = typer.Option(None, "--kind")):
+    """Retrieval check: for each gold question, are the expected papers among the top-k? Prints recall@k and MRR."""
+    from mr import index, qa_eval
+
+    con = index.connect()
+    res = qa_eval.run(con, gold, k=k, dense=dense, kinds=tuple(kind) if kind else None)
+    out.print(qa_eval.to_markdown(res))
+
+
+@app.command()
+def ask(question: str, k: int = typer.Option(12, "-k", help="Passages to return"), condition: list[str] = CondOpt,
+        since: str = typer.Option(None, help="Earliest pub date, e.g. 2023 or 2023-06-01"), until: str = typer.Option(None),
+        kind: list[str] = typer.Option(None, "--kind", help="abstract and/or body"), dense: bool = True,
+        as_json: bool = typer.Option(False, "--json"), per_paper: int = 2):
+    """Retrieve the passages most relevant to a question (hybrid BM25 + embeddings). The /ask skill writes the answer."""
+    from mr import index
+
+    con = index.connect()
+    hits = index.search(con, question, k=k, kinds=tuple(kind) if kind else None, conditions=condition,
+                        since=since, until=until, dense=dense, per_paper=per_paper)
+    if as_json:
+        print(index.to_json(hits))
+    else:
+        print(index.to_markdown(question, hits))
 
 
 @app.command()

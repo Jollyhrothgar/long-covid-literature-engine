@@ -1,0 +1,19 @@
+{
+ "_doc": "Retrieval check for `mr ask` (docs/validation.md section 6). Each question names the papers a good retriever should surface in its top-k; pmids are PMIDs or Europe PMC ids (PPR:...) for preprints. Questions are phrased the way a person would ask, not as keyword strings. Scored by `mr index eval`.",
+ "questions": [
+  {"tag": "microclots", "q": "Are fibrinolysis-resistant microclots found in the plasma of people with long COVID?", "pmids": ["34425843"]},
+  {"tag": "viral_persistence", "q": "What biological factors might explain persistent symptoms after COVID-19, including viral reservoirs?", "pmids": ["34248921"]},
+  {"tag": "gpcr_autoantibodies", "q": "Do people with persistent symptoms after COVID-19 have functional autoantibodies against G-protein coupled receptors?", "pmids": ["33880442"]},
+  {"tag": "circulating_spike", "q": "Is circulating SARS-CoV-2 spike protein detectable months after infection in patients with post-acute sequelae?", "pmids": ["PPR:PPR506547"]},
+  {"tag": "gut_antigen_persistence", "q": "Does SARS-CoV-2 antigen persist in the gut mucosa of patients with post-acute COVID-19?", "pmids": ["35508284"]},
+  {"tag": "cortisol_ebv", "q": "What immune profiling differences, such as low cortisol or EBV reactivation, distinguish long COVID from convalescent controls?", "pmids": ["PPR:PPR530112"]},
+  {"tag": "serotonin", "q": "Is serotonin reduced in post-acute sequelae of viral infection and how does that affect the vagus nerve and cognition?", "pmids": ["37848036"]},
+  {"tag": "wasf3", "q": "Which protein disrupts mitochondrial respiration and may mediate exercise intolerance in ME/CFS?", "pmids": ["37579159"]},
+  {"tag": "complement", "q": "Is complement dysregulation with thromboinflammation present in active long COVID?", "pmids": ["38236961"]},
+  {"tag": "muscle_pem", "q": "What happens in skeletal muscle after post-exertional malaise in long COVID?", "pmids": ["38177128"]},
+  {"tag": "bbb", "q": "Is there blood-brain barrier disruption in long COVID patients with brain fog?", "pmids": ["38388736"]},
+  {"tag": "tissue_t_cells", "q": "Do activated T cells and viral RNA persist in tissues for years after SARS-CoV-2 infection?", "pmids": ["38959327"]},
+  {"tag": "ebv_ms", "q": "What is the evidence that Epstein-Barr virus infection precedes and causes multiple sclerosis?", "pmids": ["35025605"]},
+  {"tag": "rituximab_mecfs", "q": "Has B-cell depletion with rituximab been tried in chronic fatigue syndrome and did patients benefit?", "pmids": ["22039471"]}
+ ]
+}
