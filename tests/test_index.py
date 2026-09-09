@@ -74,3 +74,39 @@ def test_build_embed_search(tmp_path, monkeypatch):
 
 def test_fts_query_drops_stopwords():
     assert index.fts_query("What is the role of fibrin in long-COVID?") == '"role" OR "fibrin" OR "long-covid"'
+
+
+class FlakyEmbedder(FakeEmbedder):
+    """Corrupts half of the first batch, as a Metal OOM does."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def docs(self, texts, batch_size=32):
+        self.calls += 1
+        v = super().docs(texts, batch_size)
+        if self.calls == 1:
+            v[::2] = np.roll(v[::2], 1, axis=1)
+        return v
+
+
+def test_embed_batch_redoes_corrupted_batch(monkeypatch):
+    monkeypatch.setattr(index, "gpu_busy", lambda: False)
+    monkeypatch.setattr(index, "_stderr_size", lambda: None)
+    emb = FlakyEmbedder()
+    texts = [f"text number {i} about topic {i % 3}" for i in range(8)]
+    vecs = index.embed_batch(emb, texts, check=4, wait=lambda: None)
+    assert emb.calls >= 3  # corrupted attempt + its spot check, then a clean attempt + check
+    assert np.allclose(vecs, FakeEmbedder().docs(texts))
+
+
+def test_gpu_busy_parses_ollama(monkeypatch):
+    import subprocess
+
+    class R:
+        stdout = "NAME  ID  SIZE  PROCESSOR\ngemma3:12b  abc  12 GB  100% GPU\nnomic-embed-text  def  323 MB  100% GPU\n"
+
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: R())
+    assert index.gpu_busy()
+    R.stdout = "NAME  ID  SIZE\nnomic-embed-text  def  323 MB  100% GPU\n"
+    assert not index.gpu_busy()

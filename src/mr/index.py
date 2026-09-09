@@ -145,10 +145,58 @@ def _check_model(con, name: str):
         con.commit()
 
 
-def embed(con, embedder: Embedder | None = None, kinds: tuple[str, ...] = ("abstract", "body"), batch: int = 64, limit: int | None = None, progress=None) -> int:
-    """Embed chunks not yet in vec_chunks, abstracts first. Resumable; commits per batch."""
+def gpu_busy() -> bool:
+    """True while another large model (the hourly personal-feed gemma3) sits on the GPU; MPS work then fails with
+    Metal out-of-memory errors that silently corrupt embeddings."""
+    import subprocess
+
+    try:
+        outp = subprocess.run(["ollama", "ps"], capture_output=True, text=True, timeout=10).stdout
+    except Exception:
+        return False
+    total = 0.0
+    for line in outp.splitlines()[1:]:
+        m = re.search(r"(\d+(?:\.\d+)?)\s*(GB|MB)", line)
+        if m:
+            total += float(m.group(1)) * (1 if m.group(2) == "GB" else 0.001)
+    return total > 4
+
+
+def _stderr_size() -> int | None:
+    try:
+        st = os.fstat(2)
+        return st.st_size if os.path.isfile(f"/dev/fd/2") or st.st_size else None
+    except OSError:
+        return None
+
+
+def embed_batch(embedder: Embedder, texts: list[str], check: int = 4, tries: int = 6, wait=None):
+    """Encode a batch and verify it: Metal OOM errors (logged to stderr, not raised) corrupt about half the vectors in an
+    affected batch, so re-encode a few items on their own and redo the batch when they disagree."""
     import numpy as np
 
+    wait = wait or (lambda: time.sleep(20))
+    for attempt in range(tries):
+        while gpu_busy():
+            wait()
+        before = _stderr_size()
+        vecs = embedder.docs(texts, batch_size=32).astype(np.float32)
+        after = _stderr_size()
+        if before is not None and after is not None and after > before:
+            wait()
+            continue
+        if check and len(texts) > 1:
+            idx = list(range(0, len(texts), max(1, len(texts) // check)))[:check]
+            again = embedder.docs([texts[i] for i in idx], batch_size=32).astype(np.float32)
+            if min(float(vecs[i] @ a) for i, a in zip(idx, again)) < 0.98:
+                wait()
+                continue
+        return vecs
+    raise RuntimeError(f"embedding batch failed verification {tries} times")
+
+
+def embed(con, embedder: Embedder | None = None, kinds: tuple[str, ...] = ("abstract", "body"), batch: int = 64, limit: int | None = None, progress=None, check: int = 4) -> int:
+    """Embed chunks not yet in vec_chunks, abstracts first. Resumable; commits per batch; each batch verified (embed_batch)."""
     embedder = embedder or Embedder()
     _check_model(con, embedder.name)
     n = 0
@@ -164,7 +212,7 @@ def embed(con, embedder: Embedder | None = None, kinds: tuple[str, ...] = ("abst
             if not rows:
                 break
             texts = [r["text"] if r["kind"] == "abstract" else f"{r['title'] or ''} | {r['section'] or ''}\n{r['text']}" for r in rows]
-            vecs = embedder.docs(texts, batch_size=min(batch, 32)).astype(np.float32)
+            vecs = embed_batch(embedder, texts, check=check)
             con.executemany("INSERT OR REPLACE INTO vec_chunks(chunk_id, embedding) VALUES (?,?)", [(r["id"], v.tobytes()) for r, v in zip(rows, vecs)])
             con.executemany("UPDATE chunks SET embedded=1 WHERE id=?", [(r["id"],) for r in rows])
             con.commit()
@@ -174,6 +222,24 @@ def embed(con, embedder: Embedder | None = None, kinds: tuple[str, ...] = ("abst
             if limit and n >= limit:
                 return n
     return n
+
+
+def verify(con, embedder: Embedder | None = None, sample: int = 300, kind: str | None = None) -> dict:
+    """Re-embed a random sample of stored chunks and report how many disagree with what is stored."""
+    import numpy as np
+
+    embedder = embedder or Embedder()
+    where = "c.embedded=1" + (" AND c.kind=?" if kind else "")
+    rows = con.execute(f"""SELECT c.id, c.kind, c.section, c.text, p.title FROM chunks c JOIN mr.papers p ON p.id=c.paper_id
+                           WHERE {where} ORDER BY random() LIMIT ?""", ((kind,) if kind else ()) + (sample,)).fetchall()
+    texts = [r["text"] if r["kind"] == "abstract" else f"{r['title'] or ''} | {r['section'] or ''}\n{r['text']}" for r in rows]
+    fresh = embed_batch(embedder, texts) if rows else []
+    bad = []
+    for r, v in zip(rows, fresh):
+        stored = con.execute("SELECT embedding FROM vec_chunks WHERE chunk_id=?", (r["id"],)).fetchone()
+        if stored is None or float(np.frombuffer(stored[0], dtype=np.float32) @ v) < 0.98:
+            bad.append(r["id"])
+    return {"sampled": len(rows), "bad": len(bad), "bad_ids": bad[:20]}
 
 
 # --- search ------------------------------------------------------------------

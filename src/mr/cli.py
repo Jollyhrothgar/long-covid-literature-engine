@@ -370,6 +370,27 @@ def index_embed(kind: list[str] = typer.Option(["abstract", "body"], "--kind"), 
     out.print(index.stats(con))
 
 
+@index_app.command("verify")
+def index_verify(sample: int = 300, kind: str = typer.Option(None, "--kind")):
+    """Re-embed a random sample and count stored vectors that disagree (GPU memory errors corrupt silently)."""
+    from mr import index
+
+    out.print(index.verify(index.connect(), sample=sample, kind=kind))
+
+
+@index_app.command("reset-embeddings")
+def index_reset(kind: str = typer.Option(None, "--kind"), yes: bool = typer.Option(False, "--yes")):
+    """Mark chunks as not embedded so `mr index embed` recomputes them (vectors are overwritten in place)."""
+    from mr import index
+
+    if not yes:
+        raise typer.BadParameter("pass --yes to confirm")
+    con = index.connect()
+    n = con.execute("UPDATE chunks SET embedded=0" + (" WHERE kind=?" if kind else ""), ((kind,) if kind else ())).rowcount
+    con.commit()
+    out.print(f"reset {n} chunks")
+
+
 @index_app.command("stats")
 def index_stats():
     """Passage index counts."""
