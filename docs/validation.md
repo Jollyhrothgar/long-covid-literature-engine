@@ -260,7 +260,29 @@ Reading:
 
 Reports: `reports/backtest_mesh_trials.md`, `reports/backtest_global_trials.md`.
 
-## 6. Output
+## 6. Retrieval check for `mr ask` (2026-09-08)
+
+The question-answering layer is measured separately from the discovery
+methods, on whether it surfaces the right papers. `gold/qa_eval.json`
+holds 14 natural-language questions, one per landmark in the discovery
+gold set, each with the PMID (or Europe PMC preprint id) that a good
+retriever should return. `mr index eval --k 20` reports any-hit@k,
+recall@k and MRR over papers (one passage per paper).
+
+| index state | any-hit@20 | recall@20 | MRR |
+|---|---|---|---|
+| abstracts, tier 1 and 2, BM25 only | 0.93 | 0.93 | 0.61 |
+| abstracts, BM25 + nomic embeddings | see below | | |
+| abstracts + tier-1 full text, hybrid | see below | | |
+
+Reading: BM25 alone already finds 13 of 14 landmark papers in the top 20;
+the miss is the EBV-and-MS paper, whose corpus entry belongs to the tier-3
+MS context corpus, which the index does not cover. The eval set is small
+and the questions were written by the same person who chose the papers, so
+these numbers show the pipeline works, not that it is good; a proper set
+needs questions collected from use, with answers rather than PMIDs.
+
+## 7. Output
 
 A single Markdown report per run: table of methods by lead time, MRR, and
 precision at k on the long COVID set and on the general benchmarks, with

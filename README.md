@@ -73,6 +73,26 @@ Then, in Claude Code: `/hypothesize <id>` writes a structured, PMID-cited hypoth
 `uv run mr queue` lists candidates awaiting review. Gold sets: `gold/pasc_discoveries.json` (landmarks),
 `gold/auto_*.json` (emerging MeSH links), `gold/trials_pasc_treatment.json` (drugs chosen for PASC trials).
 
+## Ask questions
+
+The corpus doubles as a question-answering source. `mr index` chunks papers (one chunk per abstract,
+section chunks for downloaded open-access full text), indexes them with FTS5 (BM25) and embeds them
+with `nomic-embed-text-v1.5` on Apple MPS into sqlite-vec; `mr ask` returns the passages that best
+match a question by reciprocal-rank fusion of both. Retrieval is measured, not assumed:
+`gold/qa_eval.json` holds questions with the papers they must surface.
+
+```bash
+uv run mr fulltext -t 1                     # open-access full-text XML for tier-1 papers (~80k eligible, ~4 h at the Europe PMC pacing)
+uv run mr index build -t 2                  # chunk abstracts (tier<=2) and any downloaded full text; idempotent
+uv run mr index embed                       # embed unembedded chunks, abstracts first; resumable
+uv run mr index eval --k 20                 # any-hit@k, recall@k, MRR on gold/qa_eval.json (add --no-dense for BM25 alone)
+uv run mr ask "Is complement dysregulated in long COVID?" -k 16 -c pasc --since 2023   # passages with PMIDs, preprint flags, sections
+```
+
+In Claude Code, `/ask <question>` runs the retrieval and writes a cited answer with an evidence
+list, a gaps section and a retrieval note; it refuses to answer from memory when nothing relevant
+comes back.
+
 ## Tests
 
 ```bash

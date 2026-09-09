@@ -249,6 +249,20 @@ proposed it for GI sequelae with animal data, and the critic's verdict was
 expected shape of most early output. Not started: link prediction, triage
 UI, weekly refresh.
 
+Added 2026-09-08 evening, outside the phase table: a question-answering
+layer over the same corpus, because the user wants to ask the corpus
+questions directly and not only mine it for candidates. `mr index` builds
+a passage store in `data/index.sqlite` (abstract chunks for tier 1 and 2,
+JATS section chunks for downloaded open-access full text, boilerplate
+sections dropped), with an FTS5 BM25 index and `nomic-embed-text-v1.5`
+vectors in sqlite-vec (Apple MPS, about 19 chunks/s; Ollama managed 7/s).
+`mr ask` fuses both rankings (reciprocal rank, two passages per paper,
+condition and date filters) and the `/ask` skill writes the cited answer.
+Retrieval quality is scored by `mr index eval` on `gold/qa_eval.json`
+(`docs/validation.md` section 6). This layer also gives the critique step
+a passage-level source it lacked; the novelty check still uses entity
+mentions and the trial registry.
+
 ## 8. Honest caveats
 
 - Drug repurposing for long COVID is already being mined by RECOVER-TLC,
