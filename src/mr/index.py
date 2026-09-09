@@ -153,25 +153,26 @@ def embed(con, embedder: Embedder | None = None, kinds: tuple[str, ...] = ("abst
     _check_model(con, embedder.name)
     n = 0
     t0 = time.time()
-    while True:
-        rows = con.execute(
-            f"""SELECT c.id, c.kind, c.section, c.text, p.title FROM chunks c JOIN mr.papers p ON p.id=c.paper_id
-                WHERE c.embedded=0 AND c.kind IN ({','.join('?' * len(kinds))})
-                ORDER BY CASE c.kind WHEN 'abstract' THEN 0 ELSE 1 END, c.id LIMIT ?""",
-            (*kinds, batch),
-        ).fetchall()
-        if not rows:
-            break
-        texts = [r["text"] if r["kind"] == "abstract" else f"{r['title'] or ''} | {r['section'] or ''}\n{r['text']}" for r in rows]
-        vecs = embedder.docs(texts, batch_size=min(batch, 32)).astype(np.float32)
-        con.executemany("INSERT OR REPLACE INTO vec_chunks(chunk_id, embedding) VALUES (?,?)", [(r["id"], v.tobytes()) for r, v in zip(rows, vecs)])
-        con.executemany("UPDATE chunks SET embedded=1 WHERE id=?", [(r["id"],) for r in rows])
-        con.commit()
-        n += len(rows)
-        if progress and n % (batch * 10) < batch:
-            progress(n, time.time() - t0)
-        if limit and n >= limit:
-            break
+    for kind in kinds:  # one kind at a time so the (embedded, kind, id) index serves the ordered scan without a sort
+        while True:
+            rows = con.execute(
+                """SELECT c.id, c.kind, c.section, c.text, p.title
+                   FROM (SELECT id FROM chunks WHERE embedded=0 AND kind=? ORDER BY id LIMIT ?) x
+                   JOIN chunks c ON c.id=x.id JOIN mr.papers p ON p.id=c.paper_id ORDER BY c.id""",
+                (kind, batch),
+            ).fetchall()
+            if not rows:
+                break
+            texts = [r["text"] if r["kind"] == "abstract" else f"{r['title'] or ''} | {r['section'] or ''}\n{r['text']}" for r in rows]
+            vecs = embedder.docs(texts, batch_size=min(batch, 32)).astype(np.float32)
+            con.executemany("INSERT OR REPLACE INTO vec_chunks(chunk_id, embedding) VALUES (?,?)", [(r["id"], v.tobytes()) for r, v in zip(rows, vecs)])
+            con.executemany("UPDATE chunks SET embedded=1 WHERE id=?", [(r["id"],) for r in rows])
+            con.commit()
+            n += len(rows)
+            if progress and n % (batch * 10) < batch:
+                progress(n, time.time() - t0)
+            if limit and n >= limit:
+                return n
     return n
 
 
