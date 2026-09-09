@@ -100,30 +100,38 @@ def fulltext_path(epmc_id: str):
     return config.FULLTEXT_DIR / src / f"{ident}.xml.gz"
 
 
+def download_fulltext(paper) -> tuple[str, str | None, int]:
+    """Fetch OA full-text XML for a paper row and write it to disk (no DB access; thread-safe).
+
+    Returns (status, relative_path, bytes)."""
+    src, ident = paper["epmc_id"].split(":", 1)
+    if src == "MED" and not paper["pmcid"]:
+        return "no_pmc", None, 0
+    target = paper["pmcid"] if src == "MED" else ident
+    r = http.get(f"{config.EPMC_REST}/{target}/fullTextXML")
+    if r.status_code == 200 and (r.content.startswith(b"<?xml") or b"<article" in r.content[:500]):
+        path = fulltext_path(paper["epmc_id"])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(path, "wb") as f:
+            f.write(r.content)
+        return "done", str(path.relative_to(config.DATA_DIR)), len(r.content)
+    if r.status_code == 404:
+        return "not_available", None, 0
+    return f"error_{r.status_code}", None, 0
+
+
+def record_fulltext(con, paper, result: tuple[str, str | None, int]) -> None:
+    status, rel, nbytes = result
+    if status == "done":
+        con.execute("INSERT OR REPLACE INTO fulltext VALUES (?,?,?,?,?)", (paper["id"], "jats_xml", rel, nbytes, db.now()))
+    con.execute("UPDATE papers SET fulltext_status=? WHERE id=?", (status, paper["id"]))
+
+
 def fetch_fulltext(con, paper) -> str:
     """Download OA full-text XML for a paper row. Returns status string."""
-    src, ident = paper["epmc_id"].split(":", 1)
-    target = paper["pmcid"] if src == "MED" and paper["pmcid"] else ident
-    if src == "MED" and not paper["pmcid"]:
-        status = "no_pmc"
-    else:
-        r = http.get(f"{config.EPMC_REST}/{target}/fullTextXML")
-        if r.status_code == 200 and r.content.startswith(b"<?xml") or (r.status_code == 200 and b"<article" in r.content[:500]):
-            path = fulltext_path(paper["epmc_id"])
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with gzip.open(path, "wb") as f:
-                f.write(r.content)
-            con.execute(
-                "INSERT OR REPLACE INTO fulltext VALUES (?,?,?,?,?)",
-                (paper["id"], "jats_xml", str(path.relative_to(config.DATA_DIR)), len(r.content), db.now()),
-            )
-            status = "done"
-        elif r.status_code == 404:
-            status = "not_available"
-        else:
-            status = f"error_{r.status_code}"
-    con.execute("UPDATE papers SET fulltext_status=? WHERE id=?", (status, paper["id"]))
-    return status
+    result = download_fulltext(paper)
+    record_fulltext(con, paper, result)
+    return result[0]
 
 
 # --- annotations -----------------------------------------------------------

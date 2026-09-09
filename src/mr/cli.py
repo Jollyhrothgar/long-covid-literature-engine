@@ -119,8 +119,11 @@ def ingest_mesh_graph(cond_only: bool = typer.Option(False, help="Only rebuild t
 
 
 @app.command()
-def fulltext(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt, retry_errors: bool = False):
+def fulltext(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = LimitOpt, retry_errors: bool = False,
+             workers: int = typer.Option(5, help="Concurrent downloads (global per-host pacing still applies)")):
     """Download OA full-text XML from Europe PMC for papers that have it."""
+    from concurrent.futures import ThreadPoolExecutor
+
     from mr.sources import epmc
 
     con = db.connect()
@@ -130,12 +133,13 @@ def fulltext(condition: list[str] = CondOpt, tier: int = TierOpt, limit: int = L
     rows = db.paper_ids_for(con, condition, tier, where, limit)
     out.print(f"{len(rows)} papers to fetch")
     stats: dict[str, int] = {}
-    for i, p in enumerate(rows, 1):
-        s = epmc.fetch_fulltext(con, p)
-        stats[s] = stats.get(s, 0) + 1
-        if i % 25 == 0:
-            con.commit()
-            out.print(f"  {i}/{len(rows)} {stats}", end="\r")
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for i, (p, result) in enumerate(zip(rows, pool.map(epmc.download_fulltext, rows)), 1):
+            epmc.record_fulltext(con, p, result)
+            stats[result[0]] = stats.get(result[0], 0) + 1
+            if i % 100 == 0:
+                con.commit()
+                out.print(f"  {i}/{len(rows)} {stats}", end="\r")
     con.commit()
     out.print(stats)
 

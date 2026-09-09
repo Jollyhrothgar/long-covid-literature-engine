@@ -1,5 +1,6 @@
 """One shared HTTP client with per-host pacing and retry."""
 
+import threading
 import time
 from urllib.parse import urlsplit
 
@@ -8,6 +9,7 @@ import httpx
 from mr import config
 
 _last: dict[str, float] = {}
+_lock = threading.Lock()
 _client: httpx.Client | None = None
 
 
@@ -22,10 +24,11 @@ def get(url: str, params: dict | None = None, retries: int = 5) -> httpx.Respons
     host = urlsplit(url).netloc
     delay = config.RATE.get(host, 0.2)
     for attempt in range(retries):
-        wait = _last.get(host, 0) + delay - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
-        _last[host] = time.monotonic()
+        with _lock:  # global per-host pacing, safe under a thread pool
+            wait = _last.get(host, 0) + delay - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            _last[host] = time.monotonic()
         try:
             r = client().get(url, params=params)
         except httpx.HTTPError:
