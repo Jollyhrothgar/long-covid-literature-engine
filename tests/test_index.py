@@ -62,6 +62,9 @@ def test_build_embed_search(tmp_path, monkeypatch):
     emb = FakeEmbedder()
     assert index.embed(con, emb, batch=2) == 4
     assert index.stats(con)["embedded"] == 4 and index.stats(con)["embed_model"] == "fake"
+    con.execute("UPDATE chunks SET embedded=0")
+    assert index.embed(con, emb, batch=3) == 4  # re-embedding after a reset overwrites vectors in place
+    assert con.execute("SELECT count(*) FROM vec_chunks").fetchone()[0] == 4
     hits = index.search(con, "alpha-2-antiplasmin microclots", k=5, embedder=emb)
     assert hits[0].paper_id == 1 and hits[0].dense_rank is not None
     # filters

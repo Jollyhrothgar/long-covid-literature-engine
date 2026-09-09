@@ -213,7 +213,8 @@ def embed(con, embedder: Embedder | None = None, kinds: tuple[str, ...] = ("abst
                 break
             texts = [r["text"] if r["kind"] == "abstract" else f"{r['title'] or ''} | {r['section'] or ''}\n{r['text']}" for r in rows]
             vecs = embed_batch(embedder, texts, check=check)
-            con.executemany("INSERT OR REPLACE INTO vec_chunks(chunk_id, embedding) VALUES (?,?)", [(r["id"], v.tobytes()) for r, v in zip(rows, vecs)])
+            con.executemany("DELETE FROM vec_chunks WHERE chunk_id=?", [(r["id"],) for r in rows])  # vec0 has no upsert
+            con.executemany("INSERT INTO vec_chunks(chunk_id, embedding) VALUES (?,?)", [(r["id"], v.tobytes()) for r, v in zip(rows, vecs)])
             con.executemany("UPDATE chunks SET embedded=1 WHERE id=?", [(r["id"],) for r in rows])
             con.commit()
             n += len(rows)
