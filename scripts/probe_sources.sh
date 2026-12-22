@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Re-run the live source probes from docs/scoping.md. No API keys needed.
 set -u
-M="mailto=michael.beaumier@gmail.com"
+# Set MR_EMAIL to identify yourself to OpenAlex (its "polite pool").
+M="mailto=${MR_EMAIL:-}"
 EPMC='https://www.ebi.ac.uk/europepmc/webservices/rest/search'
 count() { python3 -c "import sys,json; d=json.load(sys.stdin); print($1)"; }
 

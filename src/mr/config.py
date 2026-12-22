@@ -6,8 +6,9 @@ DATA_DIR = Path(os.environ.get("MR_DATA_DIR", ROOT / "data"))
 DB_PATH = DATA_DIR / "mr.sqlite"
 FULLTEXT_DIR = DATA_DIR / "fulltext"
 CACHE_DIR = DATA_DIR / "cache"
-CONTACT_EMAIL = os.environ.get("MR_EMAIL", "michael.beaumier@gmail.com")
-USER_AGENT = f"mr/0.1 (long COVID discovery engine; mailto:{CONTACT_EMAIL})"
+# Europe PMC and NCBI ask API clients for a contact address. Set MR_EMAIL to send one.
+CONTACT_EMAIL = os.environ.get("MR_EMAIL", "")
+USER_AGENT = "mr/0.1 (long COVID discovery engine" + (f"; mailto:{CONTACT_EMAIL})" if CONTACT_EMAIL else ")")
 
 EPMC_REST = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 EPMC_ANNOT = "https://www.ebi.ac.uk/europepmc/annotations_api"
