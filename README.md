@@ -158,3 +158,8 @@ plan), [`docs/validation.md`](docs/validation.md) (backtest design and every sco
   check and the critic exist to catch that, and their output still needs a person to read it.
 - **Not medical advice.** Every output is a research hypothesis with its evidence, for a person
   to check against the papers.
+
+## License
+
+The code is under the [MIT License](LICENSE). Text and data from the papers and databases it reads
+keep their own terms.
