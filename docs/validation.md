@@ -198,6 +198,11 @@ Targets: MeSH chemical headings whose third PASC co-indexing falls after
 | Popularity in sisters | **129** | 7 | 17 | 21 | 122 | 4 | 12 | 23 |
 | Plain popularity | 358 | 5 | 14 | 18 | 190 | 4 | 13 | 21 |
 
+Correction (2026-12-22): this table predates the intermediate filter
+described below. The committed report, rerun after it, has 6 of 40 in the
+top 50 at six months for ABC via sisters, 5 for popularity in sisters and 5
+for plain popularity; the reading that follows applies to the earlier run.
+
 About half of the emerging treatment links sit in the top 50 six to twelve
 months before the literature makes them, and ABC via sister conditions is
 the best method for treatments while popularity-in-sisters remains best for
